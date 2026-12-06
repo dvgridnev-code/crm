@@ -26,6 +26,7 @@ button.p{background:var(--ac);color:#fff;border:0;width:auto;padding:9px 16px}bu
 a.tel{display:inline-block;margin:4px 10px 0 0;color:var(--ac);font-weight:600}
 </style></head><body>
 <header><span id="cnt"></span><span id="st"></span></header>
+<div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
 <table><thead><tr><th>Срок<th>Пр.<th>Дело<th>Задача<th>Этап<th>Компания</tr></thead><tbody id="tb"></tbody></table>
 <button class="fab" id="add" aria-label="Новая задача">+</button>
 
@@ -51,9 +52,13 @@ let API=localStorage.api,TOK=localStorage.tok,D={coms:[],cons:[],tasks:[]},T=nul
 $('#pr').innerHTML=[...'ABCD'].flatMap(l=>[1,2,3].map(n=>`<option>${l}${n}`)).join('');
 async function get(a,x={}){const u=new URL(API);u.search=new URLSearchParams({a,t:TOK,...x});const r=await(await fetch(u)).json();if(r.error)throw r.error;return r}
 async function post(b){const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({t:TOK,...b})})).json();if(r.error)throw r.error;return r}
+function setup(msg){$('#su').style.display='block';$('#sm').textContent=msg||''}
+$('#sb').onclick=()=>{const a=$('#sa').value.trim(),t=$('#stk').value.trim();
+ if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(a)||!t){setup('Нужен адрес вида https://script.google.com/macros/s/.../exec и пароль');return}
+ localStorage.api=API=a;localStorage.tok=TOK=t;$('#su').style.display='none';load()};
 async function load(){
- if(!API||!TOK){API=prompt('Адрес веб-приложения (Apps Script)');TOK=prompt('Пароль (TOKEN)');localStorage.api=API;localStorage.tok=TOK}
- try{D=await get('init');draw()}catch(e){$('#st').textContent='Ошибка: '+e;if(e==='token'){localStorage.clear()}}}
+ if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API||'')||!TOK){localStorage.clear();setup();return}
+ try{D=await get('init');$('#st').textContent='';draw()}catch(e){$('#st').textContent='Ошибка: '+e;if(e==='token'){localStorage.clear();API=TOK=null;setup('Пароль не подошёл, введите снова')}}}
 const com=id=>D.coms.find(c=>c.id===id)||{};
 function draw(){
  const L=[...D.tasks].sort((a,b)=>(a['Дата']+a['Время']).localeCompare(b['Дата']+b['Время']));
