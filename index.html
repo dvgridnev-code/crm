@@ -24,6 +24,10 @@ button.p{background:var(--ac);color:#fff;border:0;width:auto;padding:9px 16px}bu
 #h{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:10px;max-height:70vh;overflow:auto}
 .i{padding:8px 0;border-bottom:1px solid var(--ln)}.i small{color:var(--mu)}.i div{white-space:pre-wrap}
 a.tel{display:inline-block;margin:4px 10px 0 0;color:var(--ac);font-weight:600}
+button.pick{text-align:left;min-height:42px}
+#sh{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#sh .bar{position:static}#sl{overflow:auto;flex:1}
+.o{padding:12px 14px;border-bottom:1px solid var(--ln);font-size:15px;background:var(--card);cursor:pointer}.o.on{background:var(--ac);color:#fff}.o small{display:block;opacity:.7}
+#al{display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center}.ab{background:var(--card);padding:18px;border-radius:10px;width:min(420px,92vw)}
 </style></head><body>
 <header><span id="cnt"></span><span id="st"></span></header>
 <div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
@@ -34,10 +38,12 @@ a.tel{display:inline-block;margin:4px 10px 0 0;color:var(--ac);font-weight:600}
 <span class="row"><button class="b" id="done">Выполнено</button><button class="p" id="save">Сохранить</button></span></div>
 <div class="g"><div>
 <label>Срок</label><div class="row"><input type="date" id="d"><input type="time" id="tm"></div>
+<small style="color:var(--mu)">Время пустое: напоминания не будет</small>
+<label>Напомнить</label><select id="rm"><option value="0">в момент срока<option value="5">за 5 минут<option value="15">за 15 минут<option value="30">за 30 минут</select>
 <div class="row"><div style="flex:1"><label>Приоритет</label><select id="pr"></select></div>
 <div style="flex:1"><label>Дело</label><select id="dl"><option>звонок<option>встреча<option>письмо<option>документ</select></div></div>
-<label>Компания</label><input id="co" list="cl" autocomplete="off"><datalist id="cl"></datalist>
-<label>Контакт</label><select id="ct"></select><div id="tel"></div>
+<label>Компания</label><button class="pick" id="co"></button>
+<label>Контакты (до 3)</label><button class="pick" id="ct"></button><div id="tel"></div>
 <label>Задача</label><input id="tk">
 <label>Описание</label><textarea id="ds"></textarea>
 <label>Итог звонка</label><textarea id="cl2"></textarea>
@@ -45,6 +51,9 @@ a.tel{display:inline-block;margin:4px 10px 0 0;color:var(--ac);font-weight:600}
 <label>Предыстория <select id="sc" style="width:auto;margin-left:8px"><option value="c">вся компания<option value="z">эта задача</select></label>
 <div id="h"></div></div></div></div>
 
+<div id="sh"><div class="bar"><button class="b" id="shx">Закрыть</button><input id="shq" placeholder="Поиск"><button class="p" id="shd">Готово</button></div><div id="sl"></div></div>
+<div id="al"><div class="ab"><b id="at"></b><p id="am"></p><div class="row"><select id="sn"><option value="5">5 мин<option value="10">10 мин<option value="15">15 мин<option value="30">30 мин<option value="60">1 час</select><button class="b" id="sz">Отложить</button></div>
+<div class="row" style="margin-top:8px"><button class="b" id="ao">Открыть задачу</button><button class="p" id="ac">Закрыть</button></div></div></div>
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const IC={звонок:'📞',встреча:'🤝',письмо:'✉️',документ:'📄'},CL={к:'#e03131',п:'#f2c200',х:'#1c8fe0'};
@@ -66,29 +75,55 @@ function draw(){
  $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата'].split('-');
   return `<tr class="t" data-id="${E(t.zad_ID)}"><td>${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(c.name)}</tr>`}).join('');
  $('#cl').innerHTML=D.coms.map(c=>`<option value="${E(c.name)}">`).join('')}
-function fillCt(sel){const k=T.kom_ID;const n=D.cons.filter(c=>c.kom===k).length;$('#ct').innerHTML=`<option value="">${k?(n?'— выберите ('+n+')':'нет контактов у компании'):'— сначала компания'}`+D.cons.filter(c=>c.kom===k).map(c=>`<option value="${E(c.id)}">${E(c.name)}${c.pos?', '+E(c.pos):''}`).join('');$('#ct').value=sel||'';tel()}
-function tel(){const c=D.cons.find(c=>c.id===$('#ct').value);$('#tel').innerHTML=c?c.tel.map(n=>`<a class="tel" href="tel:${n.replace(/[^\d+]/g,'')}">${E(n)}</a>`).join(''):''}
+const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
+function lab(){$('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
+ $('#ct').textContent=T.kon.length?T.kon.map(cn).join(', '):(T.kom_ID?'Выбрать контакты':'Сначала компания');
+ $('#tel').innerHTML=T.kon.map(id=>{const c=D.cons.find(c=>c.id===id);return c?c.tel.map(n=>`<a class="tel" href="tel:${n.replace(/[^\d+]/g,'')}">${E(n)}</a>`).join(''):''}).join('')}
+let SM='';
+function sheet(m){if(m==='ct'&&!T.kom_ID)return;SM=m;$('#shq').style.display=m==='co'?'block':'none';$('#shd').style.display=m==='ct'?'block':'none';$('#shq').value='';$('#sh').style.display='flex';history.pushState({s:1},'');sdraw()}
+function sdraw(){const q=$('#shq').value.toLowerCase();
+ $('#sl').innerHTML=SM==='co'?D.coms.filter(c=>c.name.toLowerCase().includes(q)).map(c=>`<div class="o ${c.id===T.kom_ID?'on':''}" data-i="${E(c.id)}">${E(c.name)}</div>`).join('')
+ :D.cons.filter(c=>c.kom===T.kom_ID).map(c=>`<div class="o ${T.kon.includes(c.id)?'on':''}" data-i="${E(c.id)}">${E(c.name)}<small>${E(c.pos)}</small></div>`).join('')||'<div class="o">Нет контактов у компании</div>'}
+$('#sl').onclick=e=>{const o=e.target.closest('.o');if(!o||!o.dataset.i)return;const i=o.dataset.i;
+ if(SM==='co'){if(i!==T.kom_ID){T.kom_ID=i;T.kon=[];hload()}lab();history.back()}
+ else{const k=T.kon.indexOf(i);if(k>=0)T.kon.splice(k,1);else if(T.kon.length<3)T.kon.push(i);else alert('Не больше 3 контактов');sdraw();lab()}};
+$('#shq').oninput=sdraw;$('#shx').onclick=$('#shd').onclick=()=>history.back();
+$('#co').onclick=()=>sheet('co');$('#ct').onclick=()=>sheet('ct');
 function hdraw(){const L=H.filter(h=>$('#sc').value==='c'||h.zad===T.zad_ID);
  $('#h').innerHTML=L.length?L.map(h=>`<div class="i"><small>${E(h.dt)} · ${E(h.type)}${h.ch?' · '+E(h.ch):''}</small><div>${E(h.text)}</div></div>`).join(''):'<small>Записей нет</small>'}
 async function hload(){H=[];hdraw();if(!T.kom_ID)return;try{H=await get('hist',{kom:T.kom_ID});hdraw()}catch(e){}}
-function open(t){T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:new Date().toISOString().slice(0,10),Время:'12:00',Приоритет:'B2',Дело:'звонок'};
- $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];
- $('#co').value=com(T.kom_ID).name||'';$('#tk').value=T['Задача']||'';$('#ds').value=T['Описание']||'';$('#cl2').value='';
- fillCt(T.kon_ID);$('#m').style.display='block';history.pushState({m:1},'');hload()}
+function open(t){T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:new Date().toISOString().slice(0,10),Время:'',Приоритет:'B2',Дело:'звонок'};
+ T.kon=String(T.kon_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
+ $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];$('#rm').value='0';
+ $('#tk').value=T['Задача']||'';$('#ds').value=T['Описание']||'';$('#cl2').value='';lab();
+ $('#m').style.display='block';history.pushState({m:1},'');hload()}
 function close_(){$('#m').style.display='none'}
-addEventListener('popstate',close_);$('#x').onclick=()=>history.back();
+addEventListener('popstate',()=>{if($('#sh').style.display==='flex')$('#sh').style.display='none';else close_()});$('#x').onclick=()=>history.back();
 $('#add').onclick=()=>open();$('#tb').onclick=e=>{const r=e.target.closest('tr.t');if(r)open(D.tasks.find(t=>t.zad_ID===r.dataset.id))};
-const pick=()=>{const c=D.coms.find(c=>c.name===$('#co').value),id=c?c.id:'';if(id===T.kom_ID)return;T.kom_ID=id;fillCt('');hload()};$('#co').onchange=pick;$('#co').oninput=pick;
-$('#ct').onchange=tel;$('#sc').onchange=hdraw;
+$('#sc').onchange=hdraw;
 async function send(status){
- if(!T.kom_ID){alert('Выберите компанию из списка');return}
- const c=D.cons.find(c=>c.id===$('#ct').value);
- Object.assign(T,{kon_ID:c?c.id:'',Дата:$('#d').value,Время:$('#tm').value,Приоритет:$('#pr').value,Дело:$('#dl').value,Задача:$('#tk').value,Описание:$('#ds').value,Компания:com(T.kom_ID).name,Контакт:c?c.name:''});
+ if(!T.kom_ID){alert('Выберите компанию');return}
+ 
+ Object.assign(T,{kon_ID:T.kon.join(','),Дата:$('#d').value,Время:$('#tm').value,Приоритет:$('#pr').value,Дело:$('#dl').value,Задача:$('#tk').value,Описание:$('#ds').value,Компания:com(T.kom_ID).name,Контакт:T.kon.map(cn).join(', ')});
  if(status)T['Статус']=status;
  $('#save').disabled=$('#done').disabled=true;
- try{await post({task:T,call:$('#cl2').value});history.back();await load()}catch(e){alert('Не сохранено: '+e)}
+ try{await post({task:T,call:$('#cl2').value,remind:$('#rm').value});history.back();await load()}catch(e){alert('Не сохранено: '+e)}
  $('#save').disabled=$('#done').disabled=false}
 $('#save').onclick=()=>send();$('#done').onclick=()=>send('Выполнена');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-load();
+
+let SN=JSON.parse(localStorage.sn||'{}'),AK=null,AB=null;
+const sv=()=>localStorage.sn=JSON.stringify(SN);
+function beep(){try{const a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),400)}catch(e){}navigator.vibrate&&navigator.vibrate([300,150,300])}
+function chk(){if(AK)return;const now=Date.now();
+ for(const t of D.tasks){if(!t['Время']||!t['Дата'])continue;const k=t.zad_ID+t['Дата']+t['Время'],s=SN[k];if(s==='x')continue;
+  const at=s||new Date(t['Дата']+'T'+t['Время']).getTime();
+  if(now>=at&&now-at<7200000){AK=k;AT=t;$('#at').textContent=(IC[t['Дело']]||'')+' '+t['Задача'];$('#am').textContent=com(t.kom_ID).name+' · '+t['Время'];$('#al').style.display='flex';beep();AB=setInterval(beep,3000);return}}}
+let AT=null;
+function aoff(){clearInterval(AB);$('#al').style.display='none';AK=null}
+$('#ac').onclick=()=>{SN[AK]='x';sv();aoff()};
+$('#sz').onclick=()=>{SN[AK]=Date.now()+$('#sn').value*60000;sv();aoff()};
+$('#ao').onclick=()=>{SN[AK]='x';sv();const t=AT;aoff();open(t)};
+setInterval(chk,15000);
+load().then(chk);
 </script></body></html>
