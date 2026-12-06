@@ -33,6 +33,7 @@ button.pick{text-align:left;min-height:42px}
 #fm label{display:flex;gap:8px;align-items:center;margin:0;padding:7px 4px;color:var(--tx);font-size:14px}#fm input{width:auto}
 td.od{background:#e03131;color:#fff;font-weight:600}
 #dos{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#dos .bar{position:static}#dsa{flex:1;border-radius:0;border:0;font-size:15px;line-height:1.45;padding:14px;white-space:pre-wrap;resize:none}.dsl{cursor:pointer;margin-left:4px}
+@media(max-width:700px){table{font-size:13px}th{padding:4px;font-size:12px}td{padding:6px 4px}.sq{width:14px;height:14px}header{font-size:13px}}
 </style></head><body>
 <header><span id="cnt"></span><button id="ov" class="b" style="width:auto;padding:4px 12px">Просрочено: 0</button><span id="st" title="Обновить">⟳</span></header>
 <div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
@@ -101,7 +102,7 @@ function draw(){
  $('#ov').textContent='Просрочено: '+NO;$('#ov').classList.toggle('p',OD);$('#ov').classList.toggle('b',!OD);
  $('#cnt').textContent=`Задач: ${L.length}  Компаний: ${new Set(L.map(t=>t.kom_ID)).size}`;
  $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата'].split('-');
-  return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(c.name)}</tr>`}).join('')}
+  return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(String(c.name||'').split('|').pop().trim())}</tr>`}).join('')}
 const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
 function lab(){$('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
  $('#ct').textContent=T.kon.length?T.kon.map(cn).join(', '):(T.kom_ID?'Выбрать контакты':'Сначала компания');
