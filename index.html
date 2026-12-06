@@ -32,10 +32,11 @@ button.pick{text-align:left;min-height:42px}
 #fm .fb{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0}#fm .fl{max-height:45vh;overflow:auto;border-block:1px solid var(--ln);margin:4px 0}
 #fm label{display:flex;gap:8px;align-items:center;margin:0;padding:7px 4px;color:var(--tx);font-size:14px}#fm input{width:auto}
 td.od{background:#e03131;color:#fff;font-weight:600}
+#dos{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#dos .bar{position:static}#dsa{flex:1;border-radius:0;border:0;font-size:15px;line-height:1.45;padding:14px;white-space:pre-wrap;resize:none}.dsl{cursor:pointer;margin-left:4px}
 </style></head><body>
 <header><span id="cnt"></span><button id="ov" class="b" style="width:auto;padding:4px 12px">Просрочено: 0</button><span id="st" title="Обновить">⟳</span></header>
 <div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
-<table><thead><tr><th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело"><th data-k="z" data-n="Задача"><th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания"></tr></thead><tbody id="tb"></tbody></table>
+<table><thead><tr><th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело"><th data-k="z" data-n="Задача"><th data-k="c" data-n="Компания"></tr></thead><tbody id="tb"></tbody></table>
 <button class="fab" id="add" aria-label="Новая задача">+</button>
 
 <div id="m"><div class="bar"><button class="b" id="x" aria-label="Закрыть">✕</button>
@@ -46,15 +47,16 @@ td.od{background:#e03131;color:#fff;font-weight:600}
 <label>Напомнить</label><select id="rm"><option value="0">в момент срока<option value="5">за 5 минут<option value="15">за 15 минут<option value="30">за 30 минут</select>
 <div class="row"><div style="flex:1"><label>Приоритет</label><select id="pr"></select></div>
 <div style="flex:1"><label>Дело</label><select id="dl"><option>звонок<option>встреча<option>письмо<option>документ</select></div></div>
-<label>Компания</label><button class="pick" id="co"></button>
+<label>Компания</label><div style="position:relative"><button class="pick" id="co" style="padding-right:92px"></button><button id="dsb" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto;padding:6px 14px;background:#c4c7cc;color:#1b2430;border:0;border-radius:8px">Досье</button></div>
 <label>Контакты (до 3)</label><button class="pick" id="ct"></button><div id="tel"></div>
 <label>Задача</label><input id="tk">
 <label>Описание</label><textarea id="ds"></textarea>
-<label>Итог</label><textarea id="cl2"></textarea>
+<label>Результат</label><textarea id="cl2"></textarea>
 </div><div>
 <label>Предыстория <select id="sc" style="width:auto;margin-left:8px"><option value="c">вся компания<option value="z">эта задача</select></label>
 <div id="h"></div></div></div></div>
 
+<div id="dos"><div class="bar"><button class="b" id="dsx">Закрыть</button><b id="dst" style="align-self:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></b><button class="p" id="dss">Сохранить</button></div><textarea id="dsa" placeholder="Досье компании"></textarea></div>
 <div id="fm"></div>
 <div id="sh"><div class="bar"><button class="b" id="shx">Закрыть</button><input id="shq" placeholder="Поиск"><button class="p" id="shd">Готово</button></div><div id="sl"></div></div>
 <div id="al"><div class="ab"><b id="at"></b><p id="am"></p><div class="row"><select id="sn"><option value="5">5 мин<option value="10">10 мин<option value="15">15 мин<option value="30">30 мин<option value="60">1 час</select><button class="b" id="sz">Отложить</button></div>
@@ -85,21 +87,21 @@ document.querySelector('thead').onclick=e=>{const h=e.target.closest('th');if(!h
 document.addEventListener('click',e=>{if(!e.target.closest('#fm'))$('#fm').style.display='none'});
 function fmenu(k,h){const vals=[...new Set(D.tasks.map(VL[k]))].sort((a,b)=>String(a).localeCompare(String(b),'ru',{numeric:true})),cur=FL[k],m=$('#fm');
  m.innerHTML=`<div class="fb"><button class="b" data-a="asc">Сортировать А→Я</button><button class="b" data-a="desc">Сортировать Я→А</button></div>
- <div class="fl">${vals.map((v,i)=>`<label><input type="checkbox" data-v="${i}" ${!cur||cur.has(v)?'checked':''}> ${E(v)||'(пусто)'}</label>`).join('')}</div>
+ ${k==='c'?'<div class="fb"><button class="b" data-a="ce">Цвет: к→п→х</button><button class="b" data-a="cd">Цвет: х→п→к</button></div>':''}<div class="fl">${vals.map((v,i)=>`<label><input type="checkbox" data-v="${i}" ${!cur||cur.has(v)?'checked':''}> ${E(v)||'(пусто)'}</label>`).join('')}</div>
  <div class="fb"><button class="b" data-a="all">Все</button><button class="b" data-a="none">Снять</button><button class="p" data-a="ok">OK</button></div>`;
  const r=h.getBoundingClientRect();m.style.left=Math.max(4,Math.min(r.left,innerWidth-270))+'px';m.style.top=r.bottom+'px';m.style.display='block';
  m.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;const bx=[...m.querySelectorAll('input')];
   if(a==='all')bx.forEach(x=>x.checked=true);else if(a==='none')bx.forEach(x=>x.checked=false);
-  else{if(a==='asc'||a==='desc'){SK=k;SD=a==='asc'?1:-1}
+  else{if(a==='asc'||a==='desc'){SK=k;SD=a==='asc'?1:-1}if(a==='ce'||a==='cd'){SK='e';SD=a==='ce'?1:-1}
    const on=bx.filter(x=>x.checked).map(x=>vals[x.dataset.v]);if(on.length===vals.length)delete FL[k];else FL[k]=new Set(on);
    m.style.display='none';draw()}}}
 function draw(){
  const f=SO[SK],NO=D.tasks.filter(od).length,L=D.tasks.filter(t=>(!OD||od(t))&&Object.entries(FL).every(([k,v])=>v.has(VL[k](t)))).sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*SD});
- document.querySelectorAll('th').forEach(h=>h.textContent=h.dataset.n+(h.dataset.k===SK?(SD>0?' ▲':' ▼'):'')+(FL[h.dataset.k]?' ●':''));
+ document.querySelectorAll('th').forEach(h=>h.textContent=h.dataset.n+(h.dataset.k===SK||(h.dataset.k==='c'&&SK==='e')?(SD>0?' ▲':' ▼'):'')+(FL[h.dataset.k]?' ●':''));
  $('#ov').textContent='Просрочено: '+NO;$('#ov').classList.toggle('p',OD);$('#ov').classList.toggle('b',!OD);
  $('#cnt').textContent=`Задач: ${L.length}  Компаний: ${new Set(L.map(t=>t.kom_ID)).size}`;
  $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата'].split('-');
-  return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(c.name)}</tr>`}).join('')}
+  return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td style="${c.stage in CL?'background:'+CL[c.stage]+';color:'+(c.stage==='п'?'#1b2430':'#fff'):''}">${E(c.name)}</tr>`}).join('')}
 const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
 function lab(){$('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
  $('#ct').textContent=T.kon.length?T.kon.map(cn).join(', '):(T.kom_ID?'Выбрать контакты':'Сначала компания');
@@ -124,7 +126,7 @@ function open(t){T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'
  $('#tk').value=T['Задача']||'';$('#ds').value=t?(T['Описание']||''):TPL;$('#cl2').value='';lab();
  $('#m').style.display='block';history.pushState({m:1},'');hload()}
 function close_(){$('#m').style.display='none'}
-addEventListener('popstate',()=>{if($('#sh').style.display==='flex')$('#sh').style.display='none';else close_()});$('#x').onclick=()=>history.back();
+addEventListener('popstate',()=>{if($('#dos').style.display==='flex'){$('#dos').style.display='none';return}if($('#sh').style.display==='flex')$('#sh').style.display='none';else close_()});$('#x').onclick=()=>history.back();
 $('#add').onclick=()=>open();$('#tb').onclick=e=>{const r=e.target.closest('tr.t');if(r)open(D.tasks.find(t=>t.zad_ID===r.dataset.id))};
 $('#sc').onchange=hdraw;
 async function send(status){
@@ -150,6 +152,12 @@ function aoff(){clearInterval(AB);$('#al').style.display='none';AK=null}
 $('#ac').onclick=()=>{SN[AK]='x';sv();aoff()};
 $('#sz').onclick=()=>{SN[AK]=Date.now()+$('#sn').value*60000;sv();aoff()};
 $('#ao').onclick=()=>{SN[AK]='x';sv();const t=AT;aoff();open(t)};
+let DK='',D0='';
+async function dopen(k){if(!k){alert('Сначала выберите компанию');return}DK=k;$('#dst').textContent=com(k).name||'';$('#dsa').value='Загрузка…';$('#dsa').disabled=true;$('#dos').style.display='flex';history.pushState({d:1},'');
+ try{const r=await get('dos',{kom:k});D0=r.text;$('#dsa').value=r.text;$('#dsa').disabled=false}catch(e){$('#dsa').value='Ошибка: '+e}}
+$('#dsb').onclick=()=>dopen(T.kom_ID);
+$('#dsx').onclick=()=>{if(!$('#dsa').disabled&&$('#dsa').value!==D0&&!confirm('Закрыть без сохранения?'))return;history.back()};
+$('#dss').onclick=async()=>{if($('#dsa').disabled)return;$('#dss').disabled=true;try{await post({a:'dos',kom:DK,text:$('#dsa').value});D0=$('#dsa').value;history.back()}catch(e){alert('Не сохранено: '+e)}$('#dss').disabled=false};
 let BUSY=false;
 async function refresh(){if(BUSY||!API||!TOK)return;try{D=await get('init');draw()}catch(e){}}
 $('#st').onclick=refresh;$('#st').style.cursor='pointer';
