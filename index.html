@@ -50,7 +50,7 @@ td.od{background:#e03131;color:#fff;font-weight:600}
 <label>Контакты (до 3)</label><button class="pick" id="ct"></button><div id="tel"></div>
 <label>Задача</label><input id="tk">
 <label>Описание</label><textarea id="ds"></textarea>
-<label>Итог звонка</label><textarea id="cl2"></textarea>
+<label>Итог</label><textarea id="cl2"></textarea>
 </div><div>
 <label>Предыстория <select id="sc" style="width:auto;margin-left:8px"><option value="c">вся компания<option value="z">эта задача</select></label>
 <div id="h"></div></div></div></div>
@@ -104,6 +104,7 @@ const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
 function lab(){$('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
  $('#ct').textContent=T.kon.length?T.kon.map(cn).join(', '):(T.kom_ID?'Выбрать контакты':'Сначала компания');
  $('#tel').innerHTML=T.kon.map(id=>{const c=D.cons.find(c=>c.id===id);return c?c.tel.map(n=>`<a class="tel" href="tel:${n.replace(/[^\d+]/g,'')}">${E(n)}</a>`).join(''):''}).join('')}
+const TPL='ЦЕЛЬ: \nЗНАЮ: \nНЕ ЗНАЮ: \nРИСК / ВОЗРАЖЕНИЕ: \nМИНИМУМ НА ВЫХОДЕ (шаг + дата): ';
 let SM='';
 function sheet(m){if(m==='ct'&&!T.kom_ID)return;SM=m;$('#shq').style.display=m==='co'?'block':'none';$('#shd').style.display=m==='ct'?'block':'none';$('#shq').value='';$('#sh').style.display='flex';history.pushState({s:1},'');sdraw()}
 function sdraw(){const q=$('#shq').value.toLowerCase();
@@ -120,7 +121,7 @@ async function hload(){H=[];hdraw();if(!T.kom_ID)return;try{H=await get('hist',{
 function open(t){T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:new Date().toISOString().slice(0,10),Время:'',Приоритет:'B2',Дело:'звонок'};
  T.kon=String(T.kon_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
  $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];$('#rm').value='0';
- $('#tk').value=T['Задача']||'';$('#ds').value=T['Описание']||'';$('#cl2').value='';lab();
+ $('#tk').value=T['Задача']||'';$('#ds').value=t?(T['Описание']||''):TPL;$('#cl2').value='';lab();
  $('#m').style.display='block';history.pushState({m:1},'');hload()}
 function close_(){$('#m').style.display='none'}
 addEventListener('popstate',()=>{if($('#sh').style.display==='flex')$('#sh').style.display='none';else close_()});$('#x').onclick=()=>history.back();
@@ -129,7 +130,7 @@ $('#sc').onchange=hdraw;
 async function send(status){
  if(!T.kom_ID){alert('Выберите компанию');return}
  
- Object.assign(T,{kon_ID:T.kon.join(','),Дата:$('#d').value,Время:$('#tm').value,Приоритет:$('#pr').value,Дело:$('#dl').value,Задача:$('#tk').value,Описание:$('#ds').value,Компания:com(T.kom_ID).name,Контакт:T.kon.map(cn).join(', ')});
+ Object.assign(T,{kon_ID:T.kon.join(','),Дата:$('#d').value,Время:$('#tm').value,Приоритет:$('#pr').value,Дело:$('#dl').value,Задача:$('#tk').value,Описание:$('#ds').value.trim()===TPL.trim()?'':$('#ds').value,Компания:com(T.kom_ID).name,Контакт:T.kon.map(cn).join(', ')});
  if(status)T['Статус']=status;
  BUSY=true;$('#save').disabled=$('#done').disabled=true;
  try{await post({task:T,call:$('#cl2').value,remind:$('#rm').value});history.back();await load()}catch(e){alert('Не сохранено: '+e)}
