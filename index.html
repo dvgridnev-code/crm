@@ -31,8 +31,9 @@ button.pick{text-align:left;min-height:42px}
 #fm{display:none;position:fixed;z-index:7;width:260px;background:var(--card);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 24px #0004;padding:8px}
 #fm .fb{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0}#fm .fl{max-height:45vh;overflow:auto;border-block:1px solid var(--ln);margin:4px 0}
 #fm label{display:flex;gap:8px;align-items:center;margin:0;padding:7px 4px;color:var(--tx);font-size:14px}#fm input{width:auto}
+td.od{background:#e03131;color:#fff;font-weight:600}
 </style></head><body>
-<header><span id="cnt"></span><span id="st" title="Обновить">⟳</span></header>
+<header><span id="cnt"></span><button id="ov" class="b" style="width:auto;padding:4px 12px">Просрочено: 0</button><span id="st" title="Обновить">⟳</span></header>
 <div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
 <table><thead><tr><th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело"><th data-k="z" data-n="Задача"><th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания"></tr></thead><tbody id="tb"></tbody></table>
 <button class="fab" id="add" aria-label="Новая задача">+</button>
@@ -77,7 +78,9 @@ let SK='t',SD=1;
 const SO={t:t=>t['Дата']+t['Время'],p:t=>t['Приоритет'],d:t=>t['Дело'],z:t=>String(t['Задача']).toLowerCase(),e:t=>'кпх'.indexOf(com(t.kom_ID).stage)+1||9,c:t=>String(com(t.kom_ID).name).toLowerCase()};
 const VL={t:t=>{const d=t['Дата'].split('-');return d[2]+'.'+d[1]+'.'+d[0].slice(2)},p:t=>t['Приоритет'],d:t=>t['Дело'],z:t=>t['Задача'],
  e:t=>({к:'к — клиент',п:'п — прогрев',х:'х — холодный'}[com(t.kom_ID).stage]||'—'),c:t=>com(t.kom_ID).name||'—'};
-let FL={};
+let FL={},OD=false;
+const od=t=>new Date(t['Дата']+'T'+(t['Время']||'17:00'))<new Date();
+$('#ov').onclick=()=>{OD=!OD;draw()};
 document.querySelector('thead').onclick=e=>{const h=e.target.closest('th');if(!h)return;e.stopPropagation();fmenu(h.dataset.k,h)};
 document.addEventListener('click',e=>{if(!e.target.closest('#fm'))$('#fm').style.display='none'});
 function fmenu(k,h){const vals=[...new Set(D.tasks.map(VL[k]))].sort((a,b)=>String(a).localeCompare(String(b),'ru',{numeric:true})),cur=FL[k],m=$('#fm');
@@ -91,11 +94,12 @@ function fmenu(k,h){const vals=[...new Set(D.tasks.map(VL[k]))].sort((a,b)=>Stri
    const on=bx.filter(x=>x.checked).map(x=>vals[x.dataset.v]);if(on.length===vals.length)delete FL[k];else FL[k]=new Set(on);
    m.style.display='none';draw()}}}
 function draw(){
- const f=SO[SK],L=D.tasks.filter(t=>Object.entries(FL).every(([k,v])=>v.has(VL[k](t)))).sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*SD});
+ const f=SO[SK],NO=D.tasks.filter(od).length,L=D.tasks.filter(t=>(!OD||od(t))&&Object.entries(FL).every(([k,v])=>v.has(VL[k](t)))).sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*SD});
  document.querySelectorAll('th').forEach(h=>h.textContent=h.dataset.n+(h.dataset.k===SK?(SD>0?' ▲':' ▼'):'')+(FL[h.dataset.k]?' ●':''));
+ $('#ov').textContent='Просрочено: '+NO;$('#ov').classList.toggle('p',OD);$('#ov').classList.toggle('b',!OD);
  $('#cnt').textContent=`Задач: ${L.length}  Компаний: ${new Set(L.map(t=>t.kom_ID)).size}`;
  $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата'].split('-');
-  return `<tr class="t" data-id="${E(t.zad_ID)}"><td>${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(c.name)}</tr>`}).join('')}
+  return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(c.name)}</tr>`}).join('')}
 const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
 function lab(){$('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
  $('#ct').textContent=T.kon.length?T.kon.map(cn).join(', '):(T.kom_ID?'Выбрать контакты':'Сначала компания');
@@ -150,6 +154,6 @@ async function refresh(){if(BUSY||!API||!TOK)return;try{D=await get('init');draw
 $('#st').onclick=refresh;$('#st').style.cursor='pointer';
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('focus',refresh);
 setInterval(()=>{if(!document.hidden)refresh()},60000);
-setInterval(chk,15000);
+setInterval(draw,60000);setInterval(chk,15000);
 load().then(chk);
 </script></body></html>
