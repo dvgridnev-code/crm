@@ -66,7 +66,7 @@ function draw(){
  $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата'].split('-');
   return `<tr class="t" data-id="${E(t.zad_ID)}"><td>${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(c.name)}</tr>`}).join('');
  $('#cl').innerHTML=D.coms.map(c=>`<option value="${E(c.name)}">`).join('')}
-function fillCt(sel){const k=T.kom_ID;$('#ct').innerHTML='<option value="">—'+D.cons.filter(c=>c.kom===k).map(c=>`<option value="${E(c.id)}">${E(c.name)}${c.pos?', '+E(c.pos):''}`).join('');$('#ct').value=sel||'';tel()}
+function fillCt(sel){const k=T.kom_ID;const n=D.cons.filter(c=>c.kom===k).length;$('#ct').innerHTML=`<option value="">${k?(n?'— выберите ('+n+')':'нет контактов у компании'):'— сначала компания'}`+D.cons.filter(c=>c.kom===k).map(c=>`<option value="${E(c.id)}">${E(c.name)}${c.pos?', '+E(c.pos):''}`).join('');$('#ct').value=sel||'';tel()}
 function tel(){const c=D.cons.find(c=>c.id===$('#ct').value);$('#tel').innerHTML=c?c.tel.map(n=>`<a class="tel" href="tel:${n.replace(/[^\d+]/g,'')}">${E(n)}</a>`).join(''):''}
 function hdraw(){const L=H.filter(h=>$('#sc').value==='c'||h.zad===T.zad_ID);
  $('#h').innerHTML=L.length?L.map(h=>`<div class="i"><small>${E(h.dt)} · ${E(h.type)}${h.ch?' · '+E(h.ch):''}</small><div>${E(h.text)}</div></div>`).join(''):'<small>Записей нет</small>'}
@@ -78,7 +78,7 @@ function open(t){T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'
 function close_(){$('#m').style.display='none'}
 addEventListener('popstate',close_);$('#x').onclick=()=>history.back();
 $('#add').onclick=()=>open();$('#tb').onclick=e=>{const r=e.target.closest('tr.t');if(r)open(D.tasks.find(t=>t.zad_ID===r.dataset.id))};
-$('#co').onchange=()=>{const c=D.coms.find(c=>c.name===$('#co').value);T.kom_ID=c?c.id:'';fillCt('');hload()};
+const pick=()=>{const c=D.coms.find(c=>c.name===$('#co').value),id=c?c.id:'';if(id===T.kom_ID)return;T.kom_ID=id;fillCt('');hload()};$('#co').onchange=pick;$('#co').oninput=pick;
 $('#ct').onchange=tel;$('#sc').onchange=hdraw;
 async function send(status){
  if(!T.kom_ID){alert('Выберите компанию из списка');return}
