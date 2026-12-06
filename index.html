@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f3a5f">
+<title>Задачи CRM</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b2430;--mu:#6b7686;--ln:#dde1e8;--ac:#1f3a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e6e9ee;--mu:#8e99aa;--ln:#2d3644;--ac:#6f9ad6}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:10px 14px;color:var(--mu);display:flex;justify-content:space-between}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mu);padding:8px;border-bottom:1px solid var(--ln)}
+td{padding:11px 8px;border-bottom:1px solid var(--ln)}tr.t{cursor:pointer}tr.t:active{background:var(--bg)}
+.sq{display:inline-block;width:18px;height:18px;border-radius:3px}
+.fab{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px}
+#m{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
+#m .bar{position:sticky;top:0;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--ln)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px;max-width:1000px;margin:auto}
+@media(max-width:700px){.g{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:9px;width:100%}
+textarea{min-height:110px;resize:vertical}.row{display:flex;gap:8px}
+button.p{background:var(--ac);color:#fff;border:0;width:auto;padding:9px 16px}button.b{width:auto}
+#h{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:10px;max-height:70vh;overflow:auto}
+.i{padding:8px 0;border-bottom:1px solid var(--ln)}.i small{color:var(--mu)}.i div{white-space:pre-wrap}
+a.tel{display:inline-block;margin:4px 10px 0 0;color:var(--ac);font-weight:600}
+</style></head><body>
+<header><span id="cnt"></span><span id="st"></span></header>
+<table><thead><tr><th>Срок<th>Пр.<th>Дело<th>Задача<th>Этап<th>Компания</tr></thead><tbody id="tb"></tbody></table>
+<button class="fab" id="add" aria-label="Новая задача">+</button>
+
+<div id="m"><div class="bar"><button class="b" id="x" aria-label="Закрыть">✕</button>
+<span class="row"><button class="b" id="done">Выполнено</button><button class="p" id="save">Сохранить</button></span></div>
+<div class="g"><div>
+<label>Срок</label><div class="row"><input type="date" id="d"><input type="time" id="tm"></div>
+<div class="row"><div style="flex:1"><label>Приоритет</label><select id="pr"></select></div>
+<div style="flex:1"><label>Дело</label><select id="dl"><option>звонок<option>встреча<option>письмо<option>документ</select></div></div>
+<label>Компания</label><input id="co" list="cl" autocomplete="off"><datalist id="cl"></datalist>
+<label>Контакт</label><select id="ct"></select><div id="tel"></div>
+<label>Задача</label><input id="tk">
+<label>Описание</label><textarea id="ds"></textarea>
+<label>Итог звонка</label><textarea id="cl2"></textarea>
+</div><div>
+<label>Предыстория <select id="sc" style="width:auto;margin-left:8px"><option value="c">вся компания<option value="z">эта задача</select></label>
+<div id="h"></div></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const IC={звонок:'📞',встреча:'🤝',письмо:'✉️',документ:'📄'},CL={к:'#e03131',п:'#f2c200',х:'#1c8fe0'};
+let API=localStorage.api,TOK=localStorage.tok,D={coms:[],cons:[],tasks:[]},T=null,H=[];
+$('#pr').innerHTML=[...'ABCD'].flatMap(l=>[1,2,3].map(n=>`<option>${l}${n}`)).join('');
+async function get(a,x={}){const u=new URL(API);u.search=new URLSearchParams({a,t:TOK,...x});const r=await(await fetch(u)).json();if(r.error)throw r.error;return r}
+async function post(b){const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({t:TOK,...b})})).json();if(r.error)throw r.error;return r}
+async function load(){
+ if(!API||!TOK){API=prompt('Адрес веб-приложения (Apps Script)');TOK=prompt('Пароль (TOKEN)');localStorage.api=API;localStorage.tok=TOK}
+ try{D=await get('init');draw()}catch(e){$('#st').textContent='Ошибка: '+e;if(e==='token'){localStorage.clear()}}}
+const com=id=>D.coms.find(c=>c.id===id)||{};
+function draw(){
+ const L=[...D.tasks].sort((a,b)=>(a['Дата']+a['Время']).localeCompare(b['Дата']+b['Время']));
+ $('#cnt').textContent=`Задач: ${L.length}  Компаний: ${new Set(L.map(t=>t.kom_ID)).size}`;
+ $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата'].split('-');
+  return `<tr class="t" data-id="${E(t.zad_ID)}"><td>${d[2]}.${d[1]}.${d[0].slice(2)} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(c.name)}</tr>`}).join('');
+ $('#cl').innerHTML=D.coms.map(c=>`<option value="${E(c.name)}">`).join('')}
+function fillCt(sel){const k=T.kom_ID;$('#ct').innerHTML='<option value="">—'+D.cons.filter(c=>c.kom===k).map(c=>`<option value="${E(c.id)}">${E(c.name)}${c.pos?', '+E(c.pos):''}`).join('');$('#ct').value=sel||'';tel()}
+function tel(){const c=D.cons.find(c=>c.id===$('#ct').value);$('#tel').innerHTML=c?c.tel.map(n=>`<a class="tel" href="tel:${n.replace(/[^\d+]/g,'')}">${E(n)}</a>`).join(''):''}
+function hdraw(){const L=H.filter(h=>$('#sc').value==='c'||h.zad===T.zad_ID);
+ $('#h').innerHTML=L.length?L.map(h=>`<div class="i"><small>${E(h.dt)} · ${E(h.type)}${h.ch?' · '+E(h.ch):''}</small><div>${E(h.text)}</div></div>`).join(''):'<small>Записей нет</small>'}
+async function hload(){H=[];hdraw();if(!T.kom_ID)return;try{H=await get('hist',{kom:T.kom_ID});hdraw()}catch(e){}}
+function open(t){T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:new Date().toISOString().slice(0,10),Время:'12:00',Приоритет:'B2',Дело:'звонок'};
+ $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];
+ $('#co').value=com(T.kom_ID).name||'';$('#tk').value=T['Задача']||'';$('#ds').value=T['Описание']||'';$('#cl2').value='';
+ fillCt(T.kon_ID);$('#m').style.display='block';history.pushState({m:1},'');hload()}
+function close_(){$('#m').style.display='none'}
+addEventListener('popstate',close_);$('#x').onclick=()=>history.back();
+$('#add').onclick=()=>open();$('#tb').onclick=e=>{const r=e.target.closest('tr.t');if(r)open(D.tasks.find(t=>t.zad_ID===r.dataset.id))};
+$('#co').onchange=()=>{const c=D.coms.find(c=>c.name===$('#co').value);T.kom_ID=c?c.id:'';fillCt('');hload()};
+$('#ct').onchange=tel;$('#sc').onchange=hdraw;
+async function send(status){
+ if(!T.kom_ID){alert('Выберите компанию из списка');return}
+ const c=D.cons.find(c=>c.id===$('#ct').value);
+ Object.assign(T,{kon_ID:c?c.id:'',Дата:$('#d').value,Время:$('#tm').value,Приоритет:$('#pr').value,Дело:$('#dl').value,Задача:$('#tk').value,Описание:$('#ds').value,Компания:com(T.kom_ID).name,Контакт:c?c.name:''});
+ if(status)T['Статус']=status;
+ $('#save').disabled=$('#done').disabled=true;
+ try{await post({task:T,call:$('#cl2').value});history.back();await load()}catch(e){alert('Не сохранено: '+e)}
+ $('#save').disabled=$('#done').disabled=false}
+$('#save').onclick=()=>send();$('#done').onclick=()=>send('Выполнена');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+load();
+</script></body></html>
