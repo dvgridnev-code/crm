@@ -23,6 +23,7 @@ textarea{min-height:110px;resize:vertical}.row{display:flex;gap:8px}
 button.p{background:var(--ac);color:#fff;border:0;width:auto;padding:9px 16px}button.b{width:auto}
 #h{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:10px;max-height:70vh;overflow:auto}
 .i{padding:8px 0;border-bottom:1px solid var(--ln)}.i small{color:var(--mu)}.i div{white-space:pre-wrap}
+a.lk{display:inline-block;margin:6px 8px 0 0;padding:8px 14px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--ac);font-weight:600;text-decoration:none}
 a.tel{display:inline-block;margin:4px 10px 0 0;color:var(--ac);font-weight:600}
 button.pick{text-align:left;min-height:42px}
 #sh{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#sh .bar{position:static}#sl{overflow:auto;flex:1}
@@ -51,7 +52,7 @@ td.od{background:#e03131;color:#fff;font-weight:600}
 <label>Компания</label><div style="position:relative"><button class="pick" id="co" style="padding-right:92px"></button><button id="dsb" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto;padding:6px 14px;background:#c4c7cc;color:#1b2430;border:0;border-radius:8px">Досье</button></div>
 <label>Контакты (до 3)</label><button class="pick" id="ct"></button><div id="tel"></div>
 <label>Задача</label><input id="tk">
-<label>Описание</label><textarea id="ds"></textarea>
+<label>Описание</label><textarea id="ds"></textarea><div id="lk"></div>
 <label>Результат</label><textarea id="cl2"></textarea>
 </div><div>
 <label>Предыстория <select id="sc" style="width:auto;margin-left:8px"><option value="c">вся компания<option value="z">эта задача</select></label>
@@ -121,10 +122,14 @@ $('#co').onclick=()=>sheet('co');$('#ct').onclick=()=>sheet('ct');
 function hdraw(){const L=H.filter(h=>$('#sc').value==='c'||h.zad===T.zad_ID);
  $('#h').innerHTML=L.length?L.map(h=>`<div class="i"><small>${E(h.dt)} · ${E(h.type)}${h.ch?' · '+E(h.ch):''}</small><div>${E(h.text)}</div></div>`).join(''):'<small>Записей нет</small>'}
 async function hload(){H=[];hdraw();if(!T.kom_ID)return;try{H=await get('hist',{kom:T.kom_ID});hdraw()}catch(e){}}
+function lnk(){const m=($('#tk').value+'\n'+$('#ds').value).match(/https?:\/\/[^\s<>"']+/g)||[],seen=new Set();
+ $('#lk').innerHTML=m.map(u=>u.replace(/[.,;:!?)\]»]+$/,'')).filter(u=>!seen.has(u)&&seen.add(u)).map(u=>{let h=u;try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}
+  if(/(^|\.)bitrix24\./.test(h))h='Битрикс24';return `<a class="lk" href="${E(u).replace(/"/g,'&quot;')}" target="_blank" rel="noopener">🔗 ${E(h)}</a>`}).join('')}
+$('#ds').oninput=$('#tk').oninput=lnk;
 function open(t){T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:new Date().toISOString().slice(0,10),Время:'',Приоритет:'B2',Дело:'звонок'};
  T.kon=String(T.kon_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
  $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];$('#rm').value='0';
- $('#tk').value=T['Задача']||'';$('#ds').value=t?(T['Описание']||''):TPL;$('#cl2').value='';lab();
+ $('#tk').value=T['Задача']||'';$('#ds').value=t?(T['Описание']||''):TPL;$('#cl2').value='';lab();lnk();
  $('#m').style.display='block';history.pushState({m:1},'');hload()}
 function close_(){$('#m').style.display='none'}
 addEventListener('popstate',()=>{if($('#dos').style.display==='flex'){$('#dos').style.display='none';return}if($('#sh').style.display==='flex')$('#sh').style.display='none';else close_()});$('#x').onclick=()=>history.back();
