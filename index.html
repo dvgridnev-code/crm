@@ -238,6 +238,7 @@ async function send(status){
  const remindVal = $('#rm').value;
 
  const isNew = !T.zad_ID || String(T.zad_ID).startsWith('tmp_');
+ const isClosing = ['Выполнена', 'Отменена'].includes(T['Статус']);
  const tmpId = isNew ? 'tmp_' + Date.now() : T.zad_ID;
  const uiTask = {...T, zad_ID: tmpId, _syncing: true, _syncError: false};
 
@@ -245,6 +246,10 @@ async function send(status){
    QUEUE = QUEUE.filter(q => q.tmpId !== T.zad_ID); 
    saveQueue();
    D.tasks.push(uiTask); 
+ } 
+ else if (isClosing) {
+   // Задача закрывается — убираем её из списка СРАЗУ, до сети
+   D.tasks = D.tasks.filter(x => x.zad_ID !== T.zad_ID);
  } 
  else { 
    const idx = D.tasks.findIndex(x => x.zad_ID === T.zad_ID); 
@@ -264,11 +269,14 @@ async function send(status){
    await load(true); 
  } catch(e) {
    console.warn('Сеть недоступна, ставим в очередь:', e);
-   uiTask._syncError = true;
-   uiTask._syncing = false;
    QUEUE.push({payload, retries: 0, tmpId});
    saveQueue();
-   localStorage.D = JSON.stringify(D);
+   // Если это было закрытие — не возвращаем задачу в список, она уйдёт на сервер из очереди
+   if (!isClosing) {
+     uiTask._syncError = true;
+     uiTask._syncing = false;
+     localStorage.D = JSON.stringify(D);
+   }
    draw();
  }
  BUSY=false;$('#save').disabled=$('#done').disabled=false;
