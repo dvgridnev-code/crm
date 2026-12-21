@@ -8,10 +8,10 @@
 @media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e6e9ee;--mu:#8e99aa;--ln:#2d3644;--ac:#6f9ad6;--ck:#3cb863;--cp:#f2c200;--od:#b85d5d}}
 *{box-sizing:border-box}body{margin:0;font:14px Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx)}
 header{padding:10px 14px;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
-table{width:100%;border-collapse:collapse;background:var(--card)}
-th{cursor:pointer;white-space:nowrap;text-align:left;font-weight:600;font-size:13px;color:var(--mu);padding:8px;border-bottom:1px solid var(--ln)}
-td{padding:11px 8px;border-bottom:1px solid var(--ln)}tr.t{cursor:pointer}tr.t:active{background:var(--bg)}
-.sq{display:inline-block;width:18px;height:18px;border-radius:3px}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
+th{cursor:pointer;white-space:nowrap;text-align:left;font-weight:600;font-size:12px;color:var(--mu);padding:6px 8px;border-bottom:1px solid var(--ln)}
+td{padding:6px 8px;border-bottom:1px solid var(--ln)}tr.t{cursor:pointer}tr.t:active{background:var(--bg)}
+.sq{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle}
 .fab{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px}
 #m{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
 #m .bar{position:sticky;top:0;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--ln)}
@@ -35,7 +35,7 @@ button.pick{text-align:left;min-height:42px}
 td.od{background:var(--od);color:#fff;font-weight:600}
 #dos{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#dos .bar{position:static}#dsa{flex:1;border-radius:0;border:0;font-size:14px;line-height:1.45;padding:14px;white-space:pre-wrap;resize:none}.dsl{cursor:pointer;margin-left:4px}
 #st{cursor:pointer;user-select:none;white-space:nowrap}
-@media(max-width:700px){table{font-size:13px}th{padding:4px;font-size:12px}td{padding:6px 4px}.sq{width:14px;height:14px}header{font-size:13px}}
+@media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{font-size:13px}}
 </style></head><body>
 <header><span id="cnt"></span><button id="ov" class="b" style="width:auto;padding:4px 12px">Просрочено: 0</button><span id="st" title="Синхронизировать">⟳</span></header>
 <div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
