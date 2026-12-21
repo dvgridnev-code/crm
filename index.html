@@ -4,9 +4,9 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f3a5f">
 <title>Задачи CRM</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--tx:#1b2430;--mu:#6b7686;--ln:#dde1e8;--ac:#1f3a5f}
-@media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e6e9ee;--mu:#8e99aa;--ln:#2d3644;--ac:#6f9ad6}}
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b2430;--mu:#6b7686;--ln:#dde1e8;--ac:#1f3a5f;--ck:#2e9e4f;--cp:#c98a00;--od:#ea9999}
+@media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e6e9ee;--mu:#8e99aa;--ln:#2d3644;--ac:#6f9ad6;--ck:#3cb863;--cp:#f2c200;--od:#b85d5d}}
+*{box-sizing:border-box}body{margin:0;font:14px Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx)}
 header{padding:10px 14px;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
 table{width:100%;border-collapse:collapse;background:var(--card)}
 th{cursor:pointer;white-space:nowrap;text-align:left;font-weight:600;font-size:13px;color:var(--mu);padding:8px;border-bottom:1px solid var(--ln)}
@@ -27,16 +27,17 @@ a.lk{display:inline-block;margin:6px 8px 0 0;padding:8px 14px;border:1px solid v
 a.tel{display:inline-block;margin:4px 10px 0 0;color:var(--ac);font-weight:600}
 button.pick{text-align:left;min-height:42px}
 #sh{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#sh .bar{position:static}#sl{overflow:auto;flex:1}
-.o{padding:12px 14px;border-bottom:1px solid var(--ln);font-size:15px;background:var(--card);cursor:pointer}.o.on{background:var(--ac);color:#fff}.o small{display:block;opacity:.7}
+.o{padding:12px 14px;border-bottom:1px solid var(--ln);font-size:14px;background:var(--card);cursor:pointer}.o.on{background:var(--ac);color:#fff}.o small{display:block;opacity:.7}
 #al{display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center}.ab{background:var(--card);padding:18px;border-radius:10px;width:min(420px,92vw)}
 #fm{display:none;position:fixed;z-index:7;width:260px;background:var(--card);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 24px #0004;padding:8px}
 #fm .fb{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0}#fm .fl{max-height:45vh;overflow:auto;border-block:1px solid var(--ln);margin:4px 0}
 #fm label{display:flex;gap:8px;align-items:center;margin:0;padding:7px 4px;color:var(--tx);font-size:14px}#fm input{width:auto}
-td.od{background:#e03131;color:#fff;font-weight:600}
-#dos{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#dos .bar{position:static}#dsa{flex:1;border-radius:0;border:0;font-size:15px;line-height:1.45;padding:14px;white-space:pre-wrap;resize:none}.dsl{cursor:pointer;margin-left:4px}
+td.od{background:var(--od);color:#fff;font-weight:600}
+#dos{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#dos .bar{position:static}#dsa{flex:1;border-radius:0;border:0;font-size:14px;line-height:1.45;padding:14px;white-space:pre-wrap;resize:none}.dsl{cursor:pointer;margin-left:4px}
+#st{cursor:pointer;user-select:none;white-space:nowrap}
 @media(max-width:700px){table{font-size:13px}th{padding:4px;font-size:12px}td{padding:6px 4px}.sq{width:14px;height:14px}header{font-size:13px}}
 </style></head><body>
-<header><span id="cnt"></span><button id="ov" class="b" style="width:auto;padding:4px 12px">Просрочено: 0</button><span id="st" title="Обновить">⟳</span></header>
+<header><span id="cnt"></span><button id="ov" class="b" style="width:auto;padding:4px 12px">Просрочено: 0</button><span id="st" title="Синхронизировать">⟳</span></header>
 <div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
 <table><thead><tr><th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело"><th data-k="z" data-n="Задача"><th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания"></tr></thead><tbody id="tb"></tbody></table>
 <button class="fab" id="add" aria-label="Новая задача">+</button>
@@ -66,29 +67,58 @@ td.od{background:#e03131;color:#fff;font-weight:600}
 <script>
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const IC={звонок:'📞',встреча:'🤝',письмо:'✉️',документ:'📄'},CL={к:'#2e9e4f',п:'#f2c200',х:'#1c8fe0'};
+const uid=(p='zad_')=>p+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10));
+const fmtNow=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${p(d.getHours())}:${p(d.getMinutes())}`};
 let API=localStorage.api,TOK=localStorage.tok;
 
-let D = {coms:[],cons:[],tasks:[]};
-try { D = JSON.parse(localStorage.D) || D; } catch(e){}
-let QUEUE = [];
-try { QUEUE = JSON.parse(localStorage.QUEUE || '[]'); } catch(e){}
-if (!Array.isArray(QUEUE)) QUEUE = [];
+let D={coms:[],cons:[],tasks:[]};
+try{D=JSON.parse(localStorage.D)||D}catch(e){}
+let QUEUE=[];
+try{QUEUE=JSON.parse(localStorage.QUEUE||'[]')}catch(e){}
+if(!Array.isArray(QUEUE))QUEUE=[];
+QUEUE=QUEUE.map(q=>{
+  if(q.qid)return q;
+  const isDos=String(q.tmpId||'').startsWith('dos_');
+  const id=isDos?String(q.tmpId).slice(4):(q.payload?.task?.zad_ID||uid());
+  if(!isDos&&q.payload?.task&&!q.payload.task.zad_ID)q.payload.task.zad_ID=id;
+  return {qid:uid('q_'),type:isDos?'dos':'task',id,payload:q.payload,retries:q.retries||0};
+});
 
-let T=null,H=[],BUSY=false;
+let T=null,H=[],LOCAL_HIST=[],DOS_CACHE={};
+let SYNCING=false,PULLING=false,SYNC_GEN=0,SYNC_TIMER=null;
+const IN_FLIGHT=new Set();
+
 $('#pr').innerHTML=[...'ABCD'].flatMap(l=>[1,2,3].map(n=>`<option>${l}${n}</option>`)).join('');
-const saveQueue = () => localStorage.QUEUE = JSON.stringify(QUEUE);
+const saveQueue=()=>{localStorage.QUEUE=JSON.stringify(QUEUE);updateSyncUI()};
+const saveD=()=>{localStorage.D=JSON.stringify(D)};
 
-function setSync(state){ $('#st').textContent = state==='sync' ? '⏳' : '⟳'; }
+function updateSyncUI(){
+  const el=$('#st');
+  const errCnt=QUEUE.filter(q=>q.err).length;
+  if(SYNCING||PULLING){
+    el.textContent=QUEUE.length?`⏳ ${QUEUE.length}`:'⏳';
+    el.title='Синхронизация в фоне…';
+  }else if(errCnt){
+    el.textContent=`⚠️ ${QUEUE.length}`;
+    el.title='Есть несохранённые изменения. Нажмите для повтора';
+  }else if(QUEUE.length){
+    el.textContent=`⏳ ${QUEUE.length}`;
+    el.title='В очереди на отправку';
+  }else{
+    el.textContent='⟳';
+    el.title='Обновить';
+  }
+}
 
-async function fetchWithTimeout(resource, options = {}) {
-  const { timeout = 15000 } = options;
-  const controller = new AbortController();
-  const id = setTimeout(() => controller.abort(), timeout);
-  try {
-    const response = await fetch(resource, { ...options, signal: controller.signal });
+async function fetchWithTimeout(resource,options={}){
+  const {timeout=25000}=options;
+  const controller=new AbortController();
+  const id=setTimeout(()=>controller.abort(),timeout);
+  try{
+    const response=await fetch(resource,{...options,signal:controller.signal});
     clearTimeout(id);
     return response;
-  } catch (error) {
+  }catch(error){
     clearTimeout(id);
     throw error;
   }
@@ -97,70 +127,116 @@ async function fetchWithTimeout(resource, options = {}) {
 async function get(a,x={}){
   const u=new URL(API);u.search=new URLSearchParams({a,t:TOK,...x});
   const r=await fetchWithTimeout(u);
-  if(!r.ok) throw new Error('Network');
-  const json = await r.json();
-  if(json.error) throw json.error;
+  if(!r.ok)throw new Error('Network');
+  const json=await r.json();
+  if(json.error)throw json.error;
   return json;
 }
 
-async function post(b, attempt = 1){
-  try {
-    const r = await fetchWithTimeout(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({t:TOK,...b})});
-    if(!r.ok) throw new Error('Network');
-    const json = await r.json();
-    if(json.error === 'busy'){
-      if(attempt > 2) throw new Error('busy');
-      await new Promise(res => setTimeout(res, 1000 * attempt));
-      return post(b, attempt + 1);
-    }
-    if(json.error) throw json.error;
-    return json;
-  } catch(e) { throw e; }
+async function post(b,attempt=1){
+  const r=await fetchWithTimeout(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({t:TOK,...b})});
+  if(!r.ok)throw new Error('Network');
+  const json=await r.json();
+  if(json.error==='busy'){
+    if(attempt>3)throw new Error('busy');
+    await new Promise(res=>setTimeout(res,800*attempt));
+    return post(b,attempt+1);
+  }
+  if(json.error)throw json.error;
+  return json;
 }
 
 function setup(msg){$('#su').style.display='block';$('#sm').textContent=msg||''}
 $('#sb').onclick=()=>{const a=$('#sa').value.trim(),t=$('#stk').value.trim();
  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(a)||!t){setup('Нужен адрес вида https://script.google.com/macros/s/.../exec и пароль');return}
- localStorage.api=API=a;localStorage.tok=TOK=t;$('#su').style.display='none';load()};
+ localStorage.api=API=a;localStorage.tok=TOK=t;$('#su').style.display='none';boot()};
 
-async function load(force=false){
- if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API||'')||!TOK){localStorage.clear();setup();return}
- if(BUSY && !force) return;
- try{
-   setSync('sync');
-   const fresh = await get('init');
-   
-   if (BUSY && !force) return;
+function scheduleSync(delay=350){
+  clearTimeout(SYNC_TIMER);
+  SYNC_TIMER=setTimeout(syncNow,delay);
+}
 
-   const pendingTasks = QUEUE.filter(q => !String(q.tmpId).startsWith('dos_')).map(q => {
-     const t = { ...q.payload.task };
-     t.zad_ID = q.tmpId;
-     t._syncError = true;
-     t._syncing = false;
-     return t;
-   });
+async function syncNow(){
+  if(SYNCING||!QUEUE.length||!navigator.onLine||!API||!TOK){updateSyncUI();return}
+  if((QUEUE[0].retries||0)>=5){updateSyncUI();return}
+  SYNCING=true;updateSyncUI();
+  try{
+    while(QUEUE.length&&navigator.onLine&&(QUEUE[0].retries||0)<5){
+      const batch=[];
+      for(const item of QUEUE){
+        if((item.retries||0)>=5||batch.length>=10)break;
+        batch.push(item);
+      }
+      if(!batch.length)break;
+      batch.forEach(x=>IN_FLIGHT.add(x.qid));
+      try{
+        const req=batch.length===1?batch[0].payload:{a:'batch',items:batch.map(x=>x.payload)};
+        const res=await post(req);
+        const doneIds=new Set();
+        if(batch.length===1){
+          doneIds.add(batch[0].qid);
+          if(res.warn)setTimeout(()=>alert('Внимание: '+res.warn),50);
+        }else if(Array.isArray(res.results)){
+          res.results.forEach((r,i)=>{
+            if(r&&!r.error)doneIds.add(batch[i].qid);
+            else{batch[i].err=r?.error||'error';batch[i].retries=(batch[i].retries||0)+1}
+          });
+          if(res.warn)setTimeout(()=>alert('Внимание: '+res.warn),50);
+        }else{
+          batch.forEach(x=>doneIds.add(x.qid));
+        }
+        batch.forEach(x=>IN_FLIGHT.delete(x.qid));
+        QUEUE=QUEUE.filter(x=>!doneIds.has(x.qid));
+        batch.forEach(x=>{
+          if(doneIds.has(x.qid)&&x.type==='dos'&&!QUEUE.some(q=>q.type==='dos'&&q.id===x.id))delete DOS_CACHE[x.id];
+        });
+        saveQueue();
+        draw();
+        if(doneIds.size<batch.length)break;
+      }catch(e){
+        batch.forEach(x=>IN_FLIGHT.delete(x.qid));
+        if(e==='token'){
+          localStorage.clear();API=TOK=null;QUEUE=[];saveQueue();
+          setup('Пароль не подошёл, введите снова');
+          break;
+        }
+        batch.forEach(x=>{x.err=String(e);x.retries=(x.retries||0)+1});
+        saveQueue();
+        draw();
+        break;
+      }
+    }
+  }finally{
+    SYNCING=false;
+    updateSyncUI();
+  }
+}
 
-   D = fresh;
-   
-   pendingTasks.forEach(pt => {
-     const existingIdx = D.tasks.findIndex(x => x.zad_ID === pt.zad_ID);
-     if (existingIdx !== -1) D.tasks[existingIdx] = pt;
-     else D.tasks.push(pt);
-   });
-
-   localStorage.D = JSON.stringify(D);
-   draw();
-   setSync('idle');
- }catch(e){
-   setSync('idle');
-   if(e==='token'){
-     localStorage.clear();
-     API=TOK=null;
-     QUEUE = [];
-     saveQueue();
-     setup('Пароль не подошёл, введите снова');
-   }
- }
+async function refresh(manual=false){
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API||'')||!TOK){localStorage.clear();setup();return}
+  if(manual){
+    QUEUE.forEach(q=>{q.retries=0;delete q.err});
+    saveQueue();
+    if(QUEUE.length)await syncNow();
+  }
+  if(SYNCING||PULLING||QUEUE.length)return;
+  if(!manual&&($('#m').style.display==='block'||$('#dos').style.display==='flex'))return;
+  const gen=SYNC_GEN;
+  PULLING=true;updateSyncUI();
+  try{
+    const fresh=await get('init');
+    if(gen!==SYNC_GEN||SYNCING||QUEUE.length)return;
+    D=fresh;
+    saveD();
+    draw();
+  }catch(e){
+    if(e==='token'){
+      localStorage.clear();API=TOK=null;QUEUE=[];saveQueue();
+      setup('Пароль не подошёл, введите снова');
+    }
+  }finally{
+    PULLING=false;updateSyncUI();
+  }
 }
 
 const com=id=>D.coms.find(c=>c.id===id)||{};
@@ -169,7 +245,7 @@ const SO={t:t=>t['Дата']+t['Время'],p:t=>t['Приоритет'],d:t=>t
 const VL={t:t=>{const d=t['Дата'].split('-');return d[2]+'.'+d[1]+'.'+d[0].slice(2)},p:t=>t['Приоритет'],d:t=>t['Дело'],z:t=>t['Задача'],
  e:t=>({к:'к — клиент',п:'п — прогрев',х:'х — холодный'}[com(t.kom_ID).stage]||'—'),c:t=>com(t.kom_ID).name||'—'};
 let FL={},OD=false;
-const od=t=>t['Дата'] ? new Date(t['Дата']+'T'+(t['Время']||'17:00')) < new Date() : false;
+const od=t=>t['Дата']?new Date(t['Дата']+'T'+(t['Время']||'17:00'))<new Date():false;
 $('#ov').onclick=()=>{OD=!OD;draw()};
 document.querySelector('thead').onclick=e=>{const h=e.target.closest('th');if(!h)return;e.stopPropagation();fmenu(h.dataset.k,h)};
 document.addEventListener('click',e=>{if(!e.target.closest('#fm'))$('#fm').style.display='none'});
@@ -185,13 +261,18 @@ function fmenu(k,h){const vals=[...new Set(D.tasks.map(VL[k]))].sort((a,b)=>Stri
    m.style.display='none';draw()}}}
 
 function draw(){
+ const errIds=new Set(QUEUE.filter(q=>q.type==='task'&&q.err).map(q=>q.id));
  const f=SO[SK],NO=D.tasks.filter(od).length,L=D.tasks.filter(t=>(!OD||od(t))&&Object.entries(FL).every(([k,v])=>v.has(VL[k](t)))).sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*SD});
  document.querySelectorAll('th').forEach(h=>h.textContent=h.dataset.n+(h.dataset.k===SK||(h.dataset.k==='c'&&SK==='e')?(SD>0?' ▲':' ▼'):'')+(FL[h.dataset.k]?' ●':''));
  $('#ov').textContent='Просрочено: '+NO;$('#ov').classList.toggle('p',OD);$('#ov').classList.toggle('b',!OD);
- $('#cnt').textContent=`Задач: ${L.length}  Компаний: ${new Set(L.map(t=>t.kom_ID)).size}`;
- $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата'] ? t['Дата'].split('-') : ['','',''];
-  const syncErr = t._syncError ? '<span style="color:#e03131" title="Нет связи с сервером">⚠️</span> ' : '';
+ const allComs=[...new Set(L.map(t=>t.kom_ID))];
+ const cK=allComs.filter(id=>com(id).stage==='к').length;
+ const cP=allComs.filter(id=>com(id).stage==='п').length;
+ $('#cnt').innerHTML=`Задач: ${L.length}&nbsp;&nbsp;Компаний: ${allComs.length} / <b style="color:var(--ck)">${cK}</b> / <b style="color:var(--cp)">${cP}</b>`;
+ $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата']?t['Дата'].split('-'):['','',''];
+  const syncErr=errIds.has(t.zad_ID)?'<span style="color:#e03131" title="Ожидает связи с сервером">⚠️</span> ':'';
   return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]?d[2]+'.'+d[1]+'.'+d[0].slice(2):'—'} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${syncErr}${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(String(c.name||'').split('|').pop().trim())}</tr>`}).join('')}
+
 const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
 function lab(){$('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
  $('#ct').textContent=T.kon.length?T.kon.map(cn).join(', '):(T.kom_ID?'Выбрать контакты':'Сначала компания');
@@ -207,16 +288,30 @@ $('#sl').onclick=e=>{const o=e.target.closest('.o');if(!o||!o.dataset.i)return;c
  else{const k=T.kon.indexOf(i);if(k>=0)T.kon.splice(k,1);else if(T.kon.length<3)T.kon.push(i);else alert('Не больше 3 контактов');sdraw();lab()}};
 $('#shq').oninput=sdraw;$('#shx').onclick=$('#shd').onclick=()=>history.back();
 $('#co').onclick=()=>sheet('co');$('#ct').onclick=()=>sheet('ct');
-function hdraw(){const L=H.filter(h=>$('#sc').value==='c'||h.zad===T.zad_ID);
- $('#h').innerHTML=L.length?L.map(h=>`<div class="i"><small>${E(h.dt)} · ${E(h.type)}${h.ch?' · '+E(h.ch):''}</small><div>${E(h.text)}</div></div>`).join(''):'<small>Записей нет</small>'}
-async function hload(){H=[];hdraw();if(!T.kom_ID||!T.zad_ID||String(T.zad_ID).startsWith('tmp_'))return;try{H=await get('hist',{kom:T.kom_ID});hdraw()}catch(e){}}
+
+function hdraw(){
+  const qids=new Set(QUEUE.map(q=>q.qid));
+  LOCAL_HIST=LOCAL_HIST.filter(x=>qids.has(x.qid));
+  const local=LOCAL_HIST.filter(x=>x.kom===T.kom_ID);
+  const L=[...local,...H].filter(h=>$('#sc').value==='c'||h.zad===T.zad_ID);
+  $('#h').innerHTML=L.length?L.map(h=>`<div class="i"><small>${E(h.dt)} · ${E(h.type)}${h.ch?' · '+E(h.ch):''}</small><div>${E(h.text)}</div></div>`).join(''):'<small>Записей нет</small>';
+}
+async function hload(){
+  H=[];hdraw();
+  if(!T.kom_ID)return;
+  const kom=T.kom_ID;
+  try{
+    const res=await get('hist',{kom});
+    if(T&&T.kom_ID===kom){H=res;hdraw()}
+  }catch(e){}
+}
+
 function lnk(){const m=($('#tk').value+'\n'+$('#ds').value).match(/https?:\/\/[^\s<>"']+/g)||[],seen=new Set();
  $('#lk').innerHTML=m.map(u=>u.replace(/[.,;:!?)\]»]+$/,'')).filter(u=>!seen.has(u)&&seen.add(u)).map(u=>{let h=u;try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}
   if(/(^|\.)bitrix24\./.test(h))h='Битрикс24';return `<a class="lk" href="${E(u).replace(/"/g,'&quot;')}" target="_blank" rel="noopener">🔗 ${E(h)}</a>`}).join('')}
 $('#ds').oninput=$('#tk').oninput=lnk;
 
 function open(t){
- if(t && t._syncing){alert('Задача ещё сохраняется на сервере. Подождите пару секунд.');return}
  T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:new Date().toISOString().slice(0,10),Время:'',Приоритет:'B2',Дело:'звонок'};
  T.kon=String(T.kon_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
  $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];$('#rm').value='0';
@@ -227,157 +322,128 @@ addEventListener('popstate',()=>{if($('#dos').style.display==='flex'){$('#dos').
 $('#add').onclick=()=>open();$('#tb').onclick=e=>{const r=e.target.closest('tr.t');if(r)open(D.tasks.find(t=>t.zad_ID===r.dataset.id))};
 $('#sc').onchange=hdraw;
 
-async function send(status){
+function send(status){
+ if($('#m').style.display!=='block')return;
  if(!T.kom_ID){alert('Выберите компанию');return}
- if(BUSY) return; BUSY=true;
- $('#save').disabled=$('#done').disabled=true;
 
- Object.assign(T,{kon_ID:T.kon.join(','),Дата:$('#d').value,Время:$('#tm').value,Приоритет:$('#pr').value,Дело:$('#dl').value,Задача:$('#tk').value,Описание:$('#ds').value.trim()===TPL.trim()?'':$('#ds').value,Компания:com(T.kom_ID).name,Контакт:T.kon.map(cn).join(', ')});
- if(status)T['Статус']=status;
- const resultText = $('#cl2').value;
- const remindVal = $('#rm').value;
+ const id=(!T.zad_ID||String(T.zad_ID).startsWith('tmp_'))?uid():T.zad_ID;
+ const cleanTask={
+   zad_ID:id,
+   kom_ID:T.kom_ID,
+   kon_ID:T.kon.join(','),
+   'Статус':status||T['Статус']||'В работе',
+   'Дата':$('#d').value,
+   'Время':$('#tm').value,
+   'Приоритет':$('#pr').value,
+   'Дело':$('#dl').value,
+   'Задача':$('#tk').value,
+   'Описание':$('#ds').value.trim()===TPL.trim()?'':$('#ds').value,
+   'Компания':com(T.kom_ID).name||'',
+   'Контакт':T.kon.map(cn).join(', ')
+ };
+ const resultText=$('#cl2').value;
+ const remindVal=$('#rm').value;
+ const isClosing=['Выполнена','Отменена'].includes(cleanTask['Статус']);
 
- const isNew = !T.zad_ID || String(T.zad_ID).startsWith('tmp_');
- const isClosing = ['Выполнена', 'Отменена'].includes(T['Статус']);
- const tmpId = isNew ? 'tmp_' + Date.now() : T.zad_ID;
- const uiTask = {...T, zad_ID: tmpId, _syncing: true, _syncError: false};
-
- if(isNew) {
-   QUEUE = QUEUE.filter(q => q.tmpId !== T.zad_ID); 
-   saveQueue();
-   D.tasks.push(uiTask); 
- } 
- else if (isClosing) {
-   // Задача закрывается — убираем её из списка СРАЗУ, до сети
-   D.tasks = D.tasks.filter(x => x.zad_ID !== T.zad_ID);
- } 
- else { 
-   const idx = D.tasks.findIndex(x => x.zad_ID === T.zad_ID); 
-   if(idx !== -1) D.tasks[idx] = uiTask; 
+ if(isClosing){
+   D.tasks=D.tasks.filter(x=>x.zad_ID!==id);
+ }else{
+   const idx=D.tasks.findIndex(x=>x.zad_ID===id);
+   if(idx!==-1)D.tasks[idx]=cleanTask;else D.tasks.push(cleanTask);
  }
- 
- localStorage.D = JSON.stringify(D);
+ saveD();
+
+ const payload={task:cleanTask,call:resultText,remind:remindVal};
+ let merged=null;
+ for(let i=QUEUE.length-1;i>=0;i--){
+   const q=QUEUE[i];
+   if(q.type==='task'&&q.id===id){
+     if(!IN_FLIGHT.has(q.qid)&&!(q.payload.call&&q.payload.call.trim())){
+       q.payload=payload;q.retries=0;delete q.err;merged=q;
+     }
+     break;
+   }
+ }
+ const qid=merged?merged.qid:uid('q_');
+ if(!merged)QUEUE.push({qid,type:'task',id,payload,retries:0});
+
+ if(resultText&&resultText.trim()){
+   LOCAL_HIST.unshift({qid,kom:cleanTask.kom_ID,zad:id,dt:fmtNow(),type:'Результат',ch:'',text:resultText.trim()});
+ }
+
+ SYNC_GEN++;
+ saveQueue();
  close_();
  draw();
-
- const payload = {task: {...T}, call: resultText, remind: remindVal};
- if(isNew) delete payload.task.zad_ID;
-
- try {
-   const res = await post(payload);
-   if (res.warn) setTimeout(()=>alert('Внимание: ' + res.warn), 100);
-   await load(true); 
- } catch(e) {
-   console.warn('Сеть недоступна, ставим в очередь:', e);
-   QUEUE.push({payload, retries: 0, tmpId});
-   saveQueue();
-   // Если это было закрытие — не возвращаем задачу в список, она уйдёт на сервер из очереди
-   if (!isClosing) {
-     uiTask._syncError = true;
-     uiTask._syncing = false;
-     localStorage.D = JSON.stringify(D);
-   }
-   draw();
- }
- BUSY=false;$('#save').disabled=$('#done').disabled=false;
+ scheduleSync();
 }
 $('#save').onclick=()=>send();$('#done').onclick=()=>send('Выполнена');
 
-async function flushQueue() {
-  if (!QUEUE.length || !navigator.onLine || BUSY) return;
-  const q = [...QUEUE];
-  QUEUE = [];
-  for (const item of q) {
-    if (item.retries >= 5) {
-      if (String(item.tmpId).startsWith('dos_')) {
-        alert('Не удалось сохранить досье компании.');
-      } else {
-        alert('Не удалось синхронизировать задачу: ' + (item.payload.task?.['Задача'] || ''));
-        D.tasks = D.tasks.filter(x => x.zad_ID !== item.tmpId);
-        localStorage.D = JSON.stringify(D);
-      }
-      continue;
-    }
-    try {
-      await post(item.payload);
-    } catch (e) {
-      item.retries++;
-      QUEUE.push(item);
-      break;
-    }
-  }
+window.addEventListener('online',()=>{
+  QUEUE.forEach(q=>{q.retries=0;delete q.err});
   saveQueue();
-  if (!QUEUE.length) {
-    await load(true);
-  } else {
-    draw();
-  }
-}
-window.addEventListener('online', flushQueue);
-setInterval(flushQueue, 10000);
+  syncNow();
+});
+window.addEventListener('beforeunload',e=>{
+  if(QUEUE.length||SYNCING){e.preventDefault();e.returnValue=''}
+});
+setInterval(()=>{if(QUEUE.length&&navigator.onLine)syncNow()},10000);
 
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 
-let SN=JSON.parse(localStorage.sn||'{}'),AK=null,AB=null;
+let SN=JSON.parse(localStorage.sn||'{}'),AK=null,AB=null,AT=null;
 const sv=()=>localStorage.sn=JSON.stringify(SN);
 function beep(){try{const a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),400)}catch(e){}navigator.vibrate&&navigator.vibrate([300,150,300])}
 function chk(){if(AK)return;const now=Date.now();
- for(const t of D.tasks){if(!t['Время']||!t['Дата']||!t.zad_ID||String(t.zad_ID).startsWith('tmp_'))continue;const k=t.zad_ID+t['Дата']+t['Время'],s=SN[k];if(s==='x')continue;
+ for(const t of D.tasks){if(!t['Время']||!t['Дата']||!t.zad_ID)continue;const k=t.zad_ID+t['Дата']+t['Время'],s=SN[k];if(s==='x')continue;
   const at=s||new Date(t['Дата']+'T'+t['Время']).getTime();
   if(now>=at&&now-at<7200000){AK=k;AT=t;$('#at').textContent=(IC[t['Дело']]||'')+' '+t['Задача'];$('#am').textContent=com(t.kom_ID).name+' · '+t['Время'];$('#al').style.display='flex';beep();AB=setInterval(beep,3000);return}}}
-let AT=null;
 function aoff(){clearInterval(AB);$('#al').style.display='none';AK=null}
 $('#ac').onclick=()=>{SN[AK]='x';sv();aoff()};
 $('#sz').onclick=()=>{SN[AK]=Date.now()+$('#sn').value*60000;sv();aoff()};
 $('#ao').onclick=()=>{SN[AK]='x';sv();const t=AT;aoff();open(t)};
 
 let DK='',D0='';
-async function dopen(k){if(!k){alert('Сначала выберите компанию');return}DK=k;$('#dst').textContent=com(k).name||'';$('#dsa').value='Загрузка…';$('#dsa').disabled=true;$('#dos').style.display='flex';history.pushState({d:1},'');
- try{const r=await get('dos',{kom:k});D0=r.text;$('#dsa').value=r.text;$('#dsa').disabled=false}catch(e){$('#dsa').value='Ошибка: '+e}}
+async function dopen(k){
+ if(!k){alert('Сначала выберите компанию');return}
+ DK=k;$('#dst').textContent=com(k).name||'';$('#dos').style.display='flex';history.pushState({d:1},'');
+ if(k in DOS_CACHE){D0=DOS_CACHE[k];$('#dsa').value=D0;$('#dsa').disabled=false;return}
+ $('#dsa').value='Загрузка…';$('#dsa').disabled=true;
+ try{const r=await get('dos',{kom:k});if(DK===k){D0=r.text;$('#dsa').value=r.text;$('#dsa').disabled=false}}
+ catch(e){if(DK===k)$('#dsa').value='Ошибка: '+e}
+}
 $('#dsb').onclick=()=>dopen(T.kom_ID);
 $('#dsx').onclick=()=>{if(!$('#dsa').disabled&&$('#dsa').value!==D0&&!confirm('Закрыть без сохранения?'))return;history.back()};
-$('#dss').onclick=async()=>{
+$('#dss').onclick=()=>{
   if($('#dsa').disabled)return;
-  $('#dss').disabled=true;
-  const oldText = D0; const newText = $('#dsa').value;
-  D0 = newText; history.back();
-  try {
-    await post({a:'dos',kom:DK,text:newText});
-  } catch(e) {
-    QUEUE = QUEUE.filter(q => q.tmpId !== 'dos_' + DK);
-    QUEUE.push({payload: {a:'dos',kom:DK,text:newText}, retries: 0, tmpId: 'dos_' + DK});
-    saveQueue();
+  const newText=$('#dsa').value,kom=DK;
+  D0=newText;DOS_CACHE[kom]=newText;
+  const payload={a:'dos',kom,text:newText};
+  let merged=false;
+  for(let i=QUEUE.length-1;i>=0;i--){
+    const q=QUEUE[i];
+    if(q.type==='dos'&&q.id===kom&&!IN_FLIGHT.has(q.qid)){
+      q.payload=payload;q.retries=0;delete q.err;merged=true;break;
+    }
   }
-  $('#dss').disabled=false;
+  if(!merged)QUEUE.push({qid:uid('q_'),type:'dos',id:kom,payload,retries:0});
+  SYNC_GEN++;
+  saveQueue();
+  history.back();
+  scheduleSync();
 };
 
-async function refresh(){
- if(BUSY || !API || !TOK) return;
- if($('#m').style.display === 'block' || $('#dos').style.display === 'flex' || QUEUE.length) return; 
- try {
-   const fresh = await get('init');
-   if (BUSY) return;
-   
-   const pendingTasks = QUEUE.filter(q => !String(q.tmpId).startsWith('dos_')).map(q => {
-     const t = { ...q.payload.task };
-     t.zad_ID = q.tmpId; t._syncError = true; t._syncing = false;
-     return t;
-   });
-
-   D = fresh;
-   pendingTasks.forEach(pt => {
-     const existingIdx = D.tasks.findIndex(x => x.zad_ID === pt.zad_ID);
-     if (existingIdx !== -1) D.tasks[existingIdx] = pt;
-     else D.tasks.push(pt);
-   });
-   
-   localStorage.D = JSON.stringify(D);
-   draw();
- } catch(e){}
-}
-$('#st').onclick=refresh;$('#st').style.cursor='pointer';
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});addEventListener('focus',refresh);
-setInterval(()=>{if(!document.hidden)refresh()},30000);
+$('#st').onclick=()=>refresh(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false)});
+addEventListener('focus',()=>refresh(false));
+setInterval(()=>{if(!document.hidden)refresh(false)},30000);
 setInterval(draw,60000);setInterval(chk,15000);
-load().then(chk).then(flushQueue);
+
+async function boot(){
+  draw();updateSyncUI();chk();
+  if(QUEUE.length)await syncNow();
+  await refresh(false);
+  chk();
+}
+boot();
 </script></body></html>
