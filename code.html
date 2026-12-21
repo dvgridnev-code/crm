@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f3a5f">
+<title>Задачи CRM</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1b2430;--mu:#6b7686;--ln:#dde1e8;--ac:#1f3a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e6e9ee;--mu:#8e99aa;--ln:#2d3644;--ac:#6f9ad6}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:10px 14px;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th{cursor:pointer;white-space:nowrap;text-align:left;font-weight:600;font-size:13px;color:var(--mu);padding:8px;border-bottom:1px solid var(--ln)}
+td{padding:11px 8px;border-bottom:1px solid var(--ln)}tr.t{cursor:pointer}tr.t:active{background:var(--bg)}
+.sq{display:inline-block;width:18px;height:18px;border-radius:3px}
+.fab{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px}
+#m{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
+#m .bar{position:sticky;top:0;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--ln)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px;max-width:1000px;margin:auto}
+@media(max-width:700px){.g{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:9px;width:100%}
+textarea{min-height:110px;resize:vertical}.row{display:flex;gap:8px}
+button.p{background:var(--ac);color:#fff;border:0;width:auto;padding:9px 16px}button.b{width:auto}
+#h{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:10px;max-height:70vh;overflow:auto}
+.i{padding:8px 0;border-bottom:1px solid var(--ln)}.i small{color:var(--mu)}.i div{white-space:pre-wrap}
+a.lk{display:inline-block;margin:6px 8px 0 0;padding:8px 14px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--ac);font-weight:600;text-decoration:none}
+a.tel{display:inline-block;margin:4px 10px 0 0;color:var(--ac);font-weight:600}
+button.pick{text-align:left;min-height:42px}
+#sh{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#sh .bar{position:static}#sl{overflow:auto;flex:1}
+.o{padding:12px 14px;border-bottom:1px solid var(--ln);font-size:15px;background:var(--card);cursor:pointer}.o.on{background:var(--ac);color:#fff}.o small{display:block;opacity:.7}
+#al{display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center}.ab{background:var(--card);padding:18px;border-radius:10px;width:min(420px,92vw)}
+#fm{display:none;position:fixed;z-index:7;width:260px;background:var(--card);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 24px #0004;padding:8px}
+#fm .fb{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0}#fm .fl{max-height:45vh;overflow:auto;border-block:1px solid var(--ln);margin:4px 0}
+#fm label{display:flex;gap:8px;align-items:center;margin:0;padding:7px 4px;color:var(--tx);font-size:14px}#fm input{width:auto}
+td.od{background:#e03131;color:#fff;font-weight:600}
+#dos{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#dos .bar{position:static}#dsa{flex:1;border-radius:0;border:0;font-size:15px;line-height:1.45;padding:14px;white-space:pre-wrap;resize:none}.dsl{cursor:pointer;margin-left:4px}
+#st{cursor:pointer;user-select:none;white-space:nowrap}
+@mediamax-width:700pxth{padding:4px;font-size:12px}td{padding:6px 4px}.sq{width:14px;height:14px}header{font-size:13px}}
+</style></head><body>
+<header><span id="cnt"></span><button id="ov" class="b" style="width:auto;padding:4px 12px">Просрочено: 0</button><span id="st" title="Синхронизировать">⟳</span></header>
+<div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
+<table><thead><tr><th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело"><th data-k="z" data-n="Задача"><th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания"></tr></thead><tbody id="tb"></tbody></table>
+<button class="fab" id="add" aria-label="Новая задача">+</button>
+
+<div id="m"><div class="bar"><button class="b" id="x" aria-label="Закрыть">✕</button>
+<span class="row"><button class="b" id="done">Выполнено</button><button class="p" id="save">Сохранить</button></span></div>
+<div class="g"><div>
+<label>Срок</label><div class="row"><input type="date" id="d"><input type="time" id="tm"></div>
+<small style="color:var(--mu)">Время пустое: напоминания не будет</small>
+<label>Напомнить</label><select id="rm"><option value="0">в момент срока<option value="5">за 5 минут<option value="15">за 15 минут<option value="30">за 30 минут</select>
+<div class="row"><div style="flex:1"><label>Приоритет</label><select id="pr"></select></div>
+<div style="flex:1"><label>Дело</label><select id="dl"><option>звонок<option>встреча<option>письмо<option>документ</select></div></div>
+<label>Компания</label><div style="position:relative"><button class="pick" id="co" style="padding-right:92px"></button><button id="dsb" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto;padding:6px 14px;background:#c4c7cc;color:#1b2430;border:0;border-radius:8px">Досье</button></div>
+<label>Контакты (до 3)</label><button class="pick" id="ct"></button><div id="tel"></div>
+<label>Задача</label><input id="tk">
+<label>Описание</label><textarea id="ds"></textarea><div id="lk"></div>
+<label>Результат</label><textarea id="cl2"></textarea>
+</div><div>
+<label>Предыстория <select id="sc" style="width:auto;margin-left:8px"><option value="c">вся компания<option value="z">эта задача</select></label>
+<div id="h"></div></div></div></div>
+
+<div id="dos"><div class="bar"><button class="b" id="dsx">Закрыть</button><b id="dst" style="align-self:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></b><button class="p" id="dss">Сохранить</button></div><textarea id="dsa" placeholder="Досье компании"></textarea></div>
+<div id="fm"></div>
+<div id="sh"><div class="bar"><button class="b" id="shx">Закрыть</button><input id="shq" placeholder="Поиск"><button class="p" id="shd">Готово</button></div><div id="sl"></div></div>
+<div id="al"><div class="ab"><b id="at"></b><p id="am"></p><div class="row"><select id="sn"><option value="5">5 мин<option value="10">10 мин<option value="15">15 мин<option value="30">30 мин<option value="60">1 час</select><button class="b" id="sz">Отложить</button></div>
+<div class="row" style="margin-top:8px"><button class="b" id="ao">Открыть задачу</button><button class="p" id="ac">Закрыть</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const IC={звонок:'📞',встреча:'🤝',письмо:'✉️',документ:'📄'},CL={к:'#2e9e4f',п:'#f2c200',х:'#1c8fe0'};
+const uid=(p='zad_')=>p+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10));
+const fmtNow=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${p(d.getHours())}:${p(d.getMinutes())}`};
+let API=localStorage.api,TOK=localStorage.tok;
+
+let D={coms:[],cons:[],tasks:[]};
+try{D=JSON.parse(localStorage.D)||D}catch(e){}
+let QUEUE=[];
+try{QUEUE=JSON.parse(localStorage.QUEUE||'[]')}catch(e){}
+if(!Array.isArray(QUEUE))QUEUE=[];
+// Миграция старой очереди, если в ней что-то осталось
+QUEUE=QUEUE.map(q=>{
+  if(q.qid)return q;
+  const isDos=String(q.tmpId||'').startsWith('dos_');
+  const id=isDos?String(q.tmpId).slice(4):(q.payload?.task?.zad_ID||uid());
+  if(!isDos&&q.payload?.task&&!q.payload.task.zad_ID)q.payload.task.zad_ID=id;
+  return {qid:uid('q_'),type:isDos?'dos':'task',id,payload:q.payload,retries:q.retries||0};
+});
+
+let T=null,H=[],LOCAL_HIST=[],DOS_CACHE={};
+let SYNCING=false,PULLING=false,SYNC_GEN=0,SYNC_TIMER=null;
+const IN_FLIGHT=new Set();
+
+$('#pr').innerHTML=[...'ABCD'].flatMap(l=>[1,2,3].map(n=>`<option>${l}${n}</option>`)).join('');
+const saveQueue=()=>{localStorage.QUEUE=JSON.stringify(QUEUE);updateSyncUI()};
+const saveD=()=>{localStorage.D=JSON.stringify(D)};
+
+function updateSyncUI(){
+  const el=$('#st');
+  const errCnt=QUEUE.filter(q=>q.err).length;
+  if(SYNCING||PULLING){
+    el.textContent=QUEUE.length?`⏳ ${QUEUE.length}`:'⏳';
+    el.title='Синхронизация в фоне…';
+  }else if(errCnt){
+    el.textContent=`⚠️ ${QUEUE.length}`;
+    el.title='Есть несохранённые изменения. Нажмите для повтора';
+  }else if(QUEUE.length){
+    el.textContent=`⏳ ${QUEUE.length}`;
+    el.title='В очереди на отправку';
+  }else{
+    el.textContent='⟳';
+    el.title='Обновить';
+  }
+}
+
+async function fetchWithTimeout(resource,options={}){
+  const {timeout=25000}=options;
+  const controller=new AbortController();
+  const id=setTimeout(()=>controller.abort(),timeout);
+  try{
+    const response=await fetch(resource,{...options,signal:controller.signal});
+    clearTimeout(id);
+    return response;
+  }catch(error){
+    clearTimeout(id);
+    throw error;
+  }
+}
+
+async function get(a,x={}){
+  const u=new URL(API);u.search=new URLSearchParams({a,t:TOK,...x});
+  const r=await fetchWithTimeout(u);
+  if(!r.ok)throw new Error('Network');
+  const json=await r.json();
+  if(json.error)throw json.error;
+  return json;
+}
+
+async function post(b,attempt=1){
+  const r=await fetchWithTimeout(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({t:TOK,...b})});
+  if(!r.ok)throw new Error('Network');
+  const json=await r.json();
+  if(json.error==='busy'){
+    if(attempt>3)throw new Error('busy');
+    await new Promise(res=>setTimeout(res,800*attempt));
+    return post(b,attempt+1);
+  }
+  if(json.error)throw json.error;
+  return json;
+}
+
+function setup(msg){$('#su').style.display='block';$('#sm').textContent=msg||''}
+$('#sb').onclick=()=>{const a=$('#sa').value.trim(),t=$('#stk').value.trim();
+ if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(a)||!t){setup('Нужен адрес вида https://script.google.com/macros/s/.../exec и пароль');return}
+ localStorage.api=API=a;localStorage.tok=TOK=t;$('#su').style.display='none';boot()};
+
+function scheduleSync(delay=350){
+  clearTimeout(SYNC_TIMER);
+  SYNC_TIMER=setTimeout(syncNow,delay);
+}
+
+async function syncNow(){
+  if(SYNCING||!QUEUE.length||!navigator.onLine||!API||!TOK){updateSyncUI();return}
+  if((QUEUE[0].retries||0)>=5){updateSyncUI();return}
+  SYNCING=true;updateSyncUI();
+  try{
+    while(QUEUE.length&&navigator.onLine&&(QUEUE[0].retries||0)<5){
+      const batch=[];
+      for(const item of QUEUE){
+        if((item.retries||0)>=5||batch.length>=10)break;
+        batch.push(item);
+      }
+      if(!batch.length)break;
+      batch.forEach(x=>IN_FLIGHT.add(x.qid));
+      try{
+        const req=batch.length===1?batch[0].payload:{a:'batch',items:batch.map(x=>x.payload)};
+        const res=await post(req);
+        const doneIds=new Set();
+        if(batch.length===1){
+          doneIds.add(batch[0].qid);
+          if(res.warn)setTimeout(()=>alert('Внимание: '+res.warn),50);
+        }else if(Array.isArray(res.results)){
+          res.results.forEach((r,i)=>{
+            if(r&&!r.error)doneIds.add(batch[i].qid);
+            else{batch[i].err=r?.error||'error';batch[i].retries=(batch[i].retries||0)+1}
+          });
+          if(res.warn)setTimeout(()=>alert('Внимание: '+res.warn),50);
+        }else{
+          batch.forEach(x=>doneIds.add(x.qid));
+        }
+        batch.forEach(x=>IN_FLIGHT.delete(x.qid));
+        QUEUE=QUEUE.filter(x=>!doneIds.has(x.qid));
+        batch.forEach(x=>{
+          if(doneIds.has(x.qid)&&x.type==='dos'&&!QUEUE.some(q=>q.type==='dos'&&q.id===x.id))delete DOS_CACHE[x.id];
+        });
+        saveQueue();
+        draw();
+        if(doneIds.size<batch.length)break;
+      }catch(e){
+        batch.forEach(x=>IN_FLIGHT.delete(x.qid));
+        if(e==='token'){
+          localStorage.clear();API=TOK=null;QUEUE=[];saveQueue();
+          setup('Пароль не подошёл, введите снова');
+          break;
+        }
+        batch.forEach(x=>{x.err=String(e);x.retries=(x.retries||0)+1});
+        saveQueue();
+        draw();
+        break;
+      }
+    }
+  }finally{
+    SYNCING=false;
+    updateSyncUI();
+  }
+}
+
+async function refresh(manual=false){
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API||'')||!TOK){localStorage.clear();setup();return}
+  if(manual){
+    QUEUE.forEach(q=>{q.retries=0;delete q.err});
+    saveQueue();
+    if(QUEUE.length)await syncNow();
+  }
+  if(SYNCING||PULLING||QUEUE.length)return;
+  if(!manual&&($('#m').style.display==='block'||$('#dos').style.display==='flex'))return;
+  const gen=SYNC_GEN;
+  PULLING=true;updateSyncUI();
+  try{
+    const fresh=await get('init');
+    // Если пока шёл запрос, пользователь успел что-то изменить — не затираем локальные данные
+    if(gen!==SYNC_GEN||SYNCING||QUEUE.length)return;
+    D=fresh;
+    saveD();
+    draw();
+  }catch(e){
+    if(e==='token'){
+      localStorage.clear();API=TOK=null;QUEUE=[];saveQueue();
+      setup('Пароль не подошёл, введите снова');
+    }
+  }finally{
+    PULLING=false;updateSyncUI();
+  }
+}
+
+const com=id=>D.coms.find(c=>c.id===id)||{};
+let SK='t',SD=1;
+const SO={t:t=>t['Дата']+t['Время'],p:t=>t['Приоритет'],d:t=>t['Дело'],z:t=>String(t['Задача']).toLowerCase(),e:t=>'кпх'.indexOf(com(t.kom_ID).stage)+1||9,c:t=>String(com(t.kom_ID).name).toLowerCase()};
+const VL={t:t=>{const d=t['Дата'].split('-');return d[2]+'.'+d[1]+'.'+d[0].slice(2)},p:t=>t['Приоритет'],d:t=>t['Дело'],z:t=>t['Задача'],
+ e:t=>({к:'к — клиент',п:'п — прогрев',х:'х — холодный'}[com(t.kom_ID).stage]||'—'),c:t=>com(t.kom_ID).name||'—'};
+let FL={},OD=false;
+const od=t=>t['Дата']?new Date(t['Дата']+'T'+(t['Время']||'17:00'))<new Date():false;
+$('#ov').onclick=()=>{OD=!OD;draw()};
+document.querySelector('thead').onclick=e=>{const h=e.target.closest('th');if(!h)return;e.stopPropagation();fmenu(h.dataset.k,h)};
+document.addEventListener('click',e=>{if(!e.target.closest('#fm'))$('#fm').style.display='none'});
+function fmenu(k,h){const vals=[...new Set(D.tasks.map(VL[k]))].sort((a,b)=>String(a).localeCompare(String(b),'ru',{numeric:true})),cur=FL[k],m=$('#fm');
+ m.innerHTML=`<div class="fb"><button class="b" data-a="asc">Сортировать А→Я</button><button class="b" data-a="desc">Сортировать Я→А</button></div>
+ ${k==='c'?'<div class="fb"><button class="b" data-a="ce">Цвет: к→п→х</button><button class="b" data-a="cd">Цвет: х→п→к</button></div>':''}<div class="fl">${vals.map((v,i)=>`<label><input type="checkbox" data-v="${i}" ${!cur||cur.has(v)?'checked':''}> ${E(v)||'(пусто)'}</label>`).join('')}</div>
+ <div class="fb"><button class="b" data-a="all">Все</button><button class="b" data-a="none">Снять</button><button class="p" data-a="ok">OK</button></div>`;
+ const r=h.getBoundingClientRect();m.style.left=Math.max(4,Math.min(r.left,innerWidth-270))+'px';m.style.top=r.bottom+'px';m.style.display='block';
+ m.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;const bx=[...m.querySelectorAll('input')];
+  if(a==='all')bx.forEach(x=>x.checked=true);else if(a==='none')bx.forEach(x=>x.checked=false);
+  else{if(a==='asc'||a==='desc'){SK=k;SD=a==='asc'?1:-1}if(a==='ce'||a==='cd'){SK='e';SD=a==='ce'?1:-1}
+   const on=bx.filter(x=>x.checked).map(x=>vals[x.dataset.v]);if(on.length===vals.length)delete FL[k];else FL[k]=new Set(on);
+   m.style.display='none';draw()}}}
+
+function draw(){
+ const errIds=new Set(QUEUE.filter(q=>q.type==='task'&&q.err).map(q=>q.id));
+ const f=SO[SK],NO=D.tasks.filter(od).length,L=D.tasks.filter(t=>(!OD||od(t))&&Object.entries(FL).every(([k,v])=>v.has(VL[k](t)))).sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*SD});
+ document.querySelectorAll('th').forEach(h=>h.textContent=h.dataset.n+(h.dataset.k===SK||(h.dataset.k==='c'&&SK==='e')?(SD>0?' ▲':' ▼'):'')+(FL[h.dataset.k]?' ●':''));
+ $('#ov').textContent='Просрочено: '+NO;$('#ov').classList.toggle('p',OD);$('#ov').classList.toggle('b',!OD);
+ $('#cnt').textContent=`Задач: ${L.length}  Компаний: ${new Set(L.map(t=>t.kom_ID)).size}`;
+ $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата']?t['Дата'].split('-'):['','',''];
+  const syncErr=errIds.has(t.zad_ID)?'<span style="color:#e03131" title="Ожидает связи с сервером">⚠️</span> ':'';
+  return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]?d[2]+'.'+d[1]+'.'+d[0].slice(2):'—'} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${syncErr}${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(String(c.name||'').split('|').pop().trim())}</tr>`}).join('')}
+
+const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
+function lab(){$('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
+ $('#ct').textContent=T.kon.length?T.kon.map(cn).join(', '):(T.kom_ID?'Выбрать контакты':'Сначала компания');
+ $('#tel').innerHTML=T.kon.map(id=>{const c=D.cons.find(c=>c.id===id);return c?c.tel.map(n=>`<a class="tel" href="tel:${n.replace(/[^\d+]/g,'')}">${E(n)}</a>`).join(''):''}).join('')}
+const TPL='ЦЕЛЬ: \nЗНАЮ: \nНЕ ЗНАЮ: \nРИСК / ВОЗРАЖЕНИЕ: \nМИНИМУМ НА ВЫХОДЕ (шаг + дата): ';
+let SM='';
+function sheet(m){if(m==='ct'&&!T.kom_ID)return;SM=m;$('#shq').style.display=m==='co'?'block':'none';$('#shd').style.display=m==='ct'?'block':'none';$('#shq').value='';$('#sh').style.display='flex';history.pushState({s:1},'');sdraw()}
+function sdraw(){const q=$('#shq').value.toLowerCase();
+ $('#sl').innerHTML=SM==='co'?D.coms.filter(c=>c.name.toLowerCase().includes(q)).map(c=>`<div class="o ${c.id===T.kom_ID?'on':''}" data-i="${E(c.id)}">${E(c.name)}</div>`).join('')
+ :D.cons.filter(c=>c.kom===T.kom_ID).map(c=>`<div class="o ${T.kon.includes(c.id)?'on':''}" data-i="${E(c.id)}">${E(c.name)}<small>${E(c.pos)}</small></div>`).join('')||'<div class="o">Нет контактов у компании</div>'}
+$('#sl').onclick=e=>{const o=e.target.closest('.o');if(!o||!o.dataset.i)return;const i=o.dataset.i;
+ if(SM==='co'){if(i!==T.kom_ID){T.kom_ID=i;T.kon=[];hload()}lab();history.back()}
+ else{const k=T.kon.indexOf(i);if(k>=0)T.kon.splice(k,1);else if(T.kon.length<3)T.kon.push(i);else alert('Не больше 3 контактов');sdraw();lab()}};
+$('#shq').oninput=sdraw;$('#shx').onclick=$('#shd').onclick=()=>history.back();
+$('#co').onclick=()=>sheet('co');$('#ct').onclick=()=>sheet('ct');
+
+function hdraw(){
+  const qids=new Set(QUEUE.map(q=>q.qid));
+  LOCAL_HIST=LOCAL_HIST.filter(x=>qids.has(x.qid));
+  const local=LOCAL_HIST.filter(x=>x.kom===T.kom_ID);
+  const L=[...local,...H].filter(h=>$('#sc').value==='c'||h.zad===T.zad_ID);
+  $('#h').innerHTML=L.length?L.map(h=>`<div class="i"><small>${E(h.dt)} · ${E(h.type)}${h.ch?' · '+E(h.ch):''}</small><div>${E(h.text)}</div></div>`).join(''):'<small>Записей нет</small>';
+}
+async function hload(){
+  H=[];hdraw();
+  if(!T.kom_ID)return;
+  const kom=T.kom_ID;
+  try{
+    const res=await get('hist',{kom});
+    if(T&&T.kom_ID===kom){H=res;hdraw()}
+  }catch(e){}
+}
+
+function lnk(){const m=($('#tk').value+'\n'+$('#ds').value).match(/https?:\/\/[^\s<>"']+/g)||[],seen=new Set();
+ $('#lk').innerHTML=m.map(u=>u.replace(/[.,;:!?)\]»]+$/,'')).filter(u=>!seen.has(u)&&seen.add(u)).map(u=>{let h=u;try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){}
+  if(/(^|\.)bitrix24\./.test(h))h='Битрикс24';return `<a class="lk" href="${E(u).replace(/"/g,'&quot;')}" target="_blank" rel="noopener">🔗 ${E(h)}</a>`}).join('')}
+$('#ds').oninput=$('#tk').oninput=lnk;
+
+function open(t){
+ T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:new Date().toISOString().slice(0,10),Время:'',Приоритет:'B2',Дело:'звонок'};
+ T.kon=String(T.kon_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
+ $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];$('#rm').value='0';
+ $('#tk').value=T['Задача']||'';$('#ds').value=t?(T['Описание']||''):TPL;$('#cl2').value='';lab();lnk();
+ $('#m').style.display='block';history.pushState({m:1},'');hload()}
+function close_(){$('#m').style.display='none'}
+addEventListener('popstate',()=>{if($('#dos').style.display==='flex'){$('#dos').style.display='none';return}if($('#sh').style.display==='flex')$('#sh').style.display='none';else close_()});$('#x').onclick=()=>history.back();
+$('#add').onclick=()=>open();$('#tb').onclick=e=>{const r=e.target.closest('tr.t');if(r)open(D.tasks.find(t=>t.zad_ID===r.dataset.id))};
+$('#sc').onchange=hdraw;
+
+function send(status){
+ if($('#m').style.display!=='block')return;
+ if(!T.kom_ID){alert('Выберите компанию');return}
+
+ const id=(!T.zad_ID||String(T.zad_ID).startsWith('tmp_'))?uid():T.zad_ID;
+ const cleanTask={
+   zad_ID:id,
+   kom_ID:T.kom_ID,
+   kon_ID:T.kon.join(','),
+   'Статус':status||T['Статус']||'В работе',
+   'Дата':$('#d').value,
+   'Время':$('#tm').value,
+   'Приоритет':$('#pr').value,
+   'Дело':$('#dl').value,
+   'Задача':$('#tk').value,
+   'Описание':$('#ds').value.trim()===TPL.trim()?'':$('#ds').value,
+   'Компания':com(T.kom_ID).name||'',
+   'Контакт':T.kon.map(cn).join(', ')
+ };
+ const resultText=$('#cl2').value;
+ const remindVal=$('#rm').value;
+ const isClosing=['Выполнена','Отменена'].includes(cleanTask['Статус']);
+
+ // 1. Мгновенно обновляем локальный список задач
+ if(isClosing){
+   D.tasks=D.tasks.filter(x=>x.zad_ID!==id);
+ }else{
+   const idx=D.tasks.findIndex(x=>x.zad_ID===id);
+   if(idx!==-1)D.tasks[idx]=cleanTask;else D.tasks.push(cleanTask);
+ }
+ saveD();
+
+ // 2. Ставим в очередь (склеиваем с предыдущей неотправленной правкой этой же задачи, если там не было результата)
+ const payload={task:cleanTask,call:resultText,remind:remindVal};
+ let merged=null;
+ for(let i=QUEUE.length-1;i>=0;i--){
+   const q=QUEUE[i];
+   if(q.type==='task'&&q.id===id){
+     if(!IN_FLIGHT.has(q.qid)&&!(q.payload.call&&q.payload.call.trim())){
+       q.payload=payload;q.retries=0;delete q.err;merged=q;
+     }
+     break;
+   }
+ }
+ const qid=merged?merged.qid:uid('q_');
+ if(!merged)QUEUE.push({qid,type:'task',id,payload,retries:0});
+
+ if(resultText&&resultText.trim()){
+   LOCAL_HIST.unshift({qid,kom:cleanTask.kom_ID,zad:id,dt:fmtNow(),type:'Результат',ch:'',text:resultText.trim()});
+ }
+
+ SYNC_GEN++;
+ saveQueue();
+ close_();
+ draw();
+ scheduleSync();
+}
+$('#save').onclick=()=>send();$('#done').onclick=()=>send('Выполнена');
+
+window.addEventListener('online',()=>{
+  QUEUE.forEach(q=>{q.retries=0;delete q.err});
+  saveQueue();
+  syncNow();
+});
+window.addEventListener('beforeunload',e=>{
+  if(QUEUE.length||SYNCING){e.preventDefault();e.returnValue=''}
+});
+setInterval(()=>{if(QUEUE.length&&navigator.onLine)syncNow()},10000);
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+
+let SN=JSON.parse(localStorage.sn||'{}'),AK=null,AB=null,AT=null;
+const sv=()=>localStorage.sn=JSON.stringify(SN);
+function beep(){try{const a=new(window.AudioContext||webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),400)}catch(e){}navigator.vibrate&&navigator.vibrate([300,150,300])}
+function chk(){if(AK)return;const now=Date.now();
+ for(const t of D.tasks){if(!t['Время']||!t['Дата']||!t.zad_ID)continue;const k=t.zad_ID+t['Дата']+t['Время'],s=SN[k];if(s==='x')continue;
+  const at=s||new Date(t['Дата']+'T'+t['Время']).getTime();
+  if(now>=at&&now-at<7200000){AK=k;AT=t;$('#at').textContent=(IC[t['Дело']]||'')+' '+t['Задача'];$('#am').textContent=com(t.kom_ID).name+' · '+t['Время'];$('#al').style.display='flex';beep();AB=setInterval(beep,3000);return}}}
+function aoff(){clearInterval(AB);$('#al').style.display='none';AK=null}
+$('#ac').onclick=()=>{SN[AK]='x';sv();aoff()};
+$('#sz').onclick=()=>{SN[AK]=Date.now()+$('#sn').value*60000;sv();aoff()};
+$('#ao').onclick=()=>{SN[AK]='x';sv();const t=AT;aoff();open(t)};
+
+let DK='',D0='';
+async function dopen(k){
+ if(!k){alert('Сначала выберите компанию');return}
+ DK=k;$('#dst').textContent=com(k).name||'';$('#dos').style.display='flex';history.pushState({d:1},'');
+ if(k in DOS_CACHE){D0=DOS_CACHE[k];$('#dsa').value=D0;$('#dsa').disabled=false;return}
+ $('#dsa').value='Загрузка…';$('#dsa').disabled=true;
+ try{const r=await get('dos',{kom:k});if(DK===k){D0=r.text;$('#dsa').value=r.text;$('#dsa').disabled=false}}
+ catch(e){if(DK===k)$('#dsa').value='Ошибка: '+e}
+}
+$('#dsb').onclick=()=>dopen(T.kom_ID);
+$('#dsx').onclick=()=>{if(!$('#dsa').disabled&&$('#dsa').value!==D0&&!confirm('Закрыть без сохранения?'))return;history.back()};
+$('#dss').onclick=()=>{
+  if($('#dsa').disabled)return;
+  const newText=$('#dsa').value,kom=DK;
+  D0=newText;DOS_CACHE[kom]=newText;
+  const payload={a:'dos',kom,text:newText};
+  let merged=false;
+  for(let i=QUEUE.length-1;i>=0;i--){
+    const q=QUEUE[i];
+    if(q.type==='dos'&&q.id===kom&&!IN_FLIGHT.has(q.qid)){
+      q.payload=payload;q.retries=0;delete q.err;merged=true;break;
+    }
+  }
+  if(!merged)QUEUE.push({qid:uid('q_'),type:'dos',id:kom,payload,retries:0});
+  SYNC_GEN++;
+  saveQueue();
+  history.back();
+  scheduleSync();
+};
+
+$('#st').onclick=()=>refresh(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(false)});
+addEventListener('focus',()=>refresh(false));
+setInterval(()=>{if(!document.hidden)refresh(false)},30000);
+setInterval(draw,60000);setInterval(chk,15000);
+
+async function boot(){
+  // Мгновенно рисуем кэш до сетевых запросов
+  draw();updateSyncUI();chk();
+  if(QUEUE.length)await syncNow();
+  await refresh(false);
+  chk();
+}
+boot();
+</script></body></html>
