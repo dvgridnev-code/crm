@@ -8,15 +8,14 @@
 @media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e6e9ee;--mu:#8e99aa;--ln:#2d3644;--ac:#6f9ad6;--ck:#3cb863;--cp:#f2c200;--od:#b85d5d}}
 *{box-sizing:border-box}body{margin:0;font:14px Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx)}
 header{padding:8px 12px;color:var(--mu);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ln);background:var(--bg);position:sticky;top:0;z-index:4}
-#cnt{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px}
+#cnt{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;flex-shrink:0}
 .stat-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--ln);font-size:13px}
-.srch{flex:1;min-width:160px;max-width:420px;margin:0 auto;position:relative;display:flex;align-items:center}
-.srch-ic{position:absolute;left:9px;width:15px;height:15px;color:var(--mu);pointer-events:none;flex-shrink:0}
-#q{width:100%;padding:6px 28px 6px 30px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.srch{flex:1;min-width:90px;position:relative;display:flex;align-items:center}
+#q{width:100%;padding:5px 26px 5px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
 #q:focus{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 18%,transparent)}
-#qx{display:none;position:absolute;right:5px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu);font-size:13px;line-height:22px;text-align:center;cursor:pointer}
+#qx{display:none;position:absolute;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu);font-size:13px;line-height:22px;text-align:center;cursor:pointer}
 #qx:hover{background:var(--bg);color:var(--tx)}
-.hdr-r{display:flex;align-items:center;gap:8px;margin-left:auto;white-space:nowrap}
+.hdr-r{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0}
 #ov{width:auto;padding:5px 11px;font-size:13px;border-radius:8px;cursor:pointer;white-space:nowrap}
 #ov.has-od:not(.p){border-color:var(--od);color:#b83232}
 @media(prefers-color-scheme:dark){#ov.has-od:not(.p){color:#f2a6a6}}
@@ -63,13 +62,13 @@ td.od{background:var(--od);color:#fff;font-weight:600}
 .ac-it:hover,.ac-it:active{background:var(--bg)}
 .ac-it small{display:block;color:var(--mu);font-size:12px}
 .empty{text-align:center;color:var(--mu);padding:28px 12px;font-size:14px}
-@media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{flex-wrap:wrap;gap:6px 8px;padding:8px}.srch{order:3;flex:1 1 100%;max-width:none;margin:0}}
+@media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{padding:6px 8px;gap:6px}}
+@media(max-width:440px){header{flex-wrap:wrap}.srch{order:3;flex:1 1 100%;min-width:0}}
 </style></head><body>
 <header>
   <span id="cnt"></span>
   <div class="srch">
-    <svg class="srch-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
-    <input id="q" type="text" placeholder="Поиск по всем задачам…" autocomplete="off" spellcheck="false">
+    <input id="q" name="crm_search_filter" type="text" placeholder="Поиск…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly>
     <button id="qx" type="button" aria-label="Очистить поиск" title="Очистить (Esc)">✕</button>
   </div>
   <div class="hdr-r">
@@ -77,7 +76,7 @@ td.od{background:var(--od);color:#fff;font-weight:600}
     <span id="st" title="Синхронизировать">⟳</span>
   </div>
 </header>
-<div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
+<div id="su" style="display:none;padding:14px;max-width:520px"></div>
 <table><thead><tr><th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело"><th data-k="z" data-n="Задача"><th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания"></tr></thead><tbody id="tb"></tbody></table>
 <button class="fab" id="add" aria-label="Новая задача">+</button>
 
@@ -254,10 +253,19 @@ async function post(b,attempt=1){
   return json;
 }
 
-function setup(msg){$('#su').style.display='block';$('#sm').textContent=msg||''}
-$('#sb').onclick=()=>{const a=$('#sa').value.trim(),t=$('#stk').value.trim();
- if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(a)||!t){setup('Нужен адрес вида https://script.google.com/macros/s/.../exec и пароль');return}
- localStorage.api=API=a;localStorage.tok=TOK=t;$('#su').style.display='none';boot()};
+function setup(msg){
+  const box=$('#su');
+  if(!box.querySelector('#sa')){
+    box.innerHTML='<b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button>';
+    $('#sb').onclick=()=>{
+      const a=$('#sa').value.trim(),t=$('#stk').value.trim();
+      if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(a)||!t){setup('Нужен адрес вида https://script.google.com/macros/s/.../exec и пароль');return}
+      localStorage.api=API=a;localStorage.tok=TOK=t;box.style.display='none';box.innerHTML='';boot();
+    };
+  }
+  box.style.display='block';
+  $('#sm').textContent=msg||'';
+}
 
 function scheduleSync(delay=350){
   clearTimeout(SYNC_TIMER);
@@ -397,6 +405,9 @@ function matchQuery(t,tokens){
   return tokens.every(w=>hay.includes(w));
 }
 
+const unlockQ=()=>$('#q').removeAttribute('readonly');
+$('#q').addEventListener('pointerdown',unlockQ);
+$('#q').addEventListener('focus',unlockQ);
 $('#q').oninput=()=>{
   Q=$('#q').value;
   $('#qx').style.display=Q?'block':'none';
@@ -449,10 +460,8 @@ function draw(){
 
   let L;
   if(searching){
-    // Глобальный поиск ищет по всем датам, игнорируя фильтры дат и просрочки
     L=D.tasks.filter(t=>matchQuery(t,tokens));
   }else if(OD){
-    // При активной кнопке «Просрочено» показываем все просроченные, не режем фильтром даты
     L=D.tasks.filter(t=>od(t)&&Object.entries(FL).every(([k,v])=>k==='t'||v.has(VL[k](t))));
   }else{
     L=D.tasks.filter(t=>Object.entries(FL).every(([k,v])=>v.has(VL[k](t))));
@@ -814,6 +823,7 @@ setInterval(()=>{if(!document.hidden)refresh(false)},30000);
 setInterval(draw,60000);setInterval(chk,15000);
 
 async function boot(){
+  Q='';$('#q').value='';$('#qx').style.display='none';
   draw();updateSyncUI();chk();
   if(QUEUE.length)await syncNow();
   await refresh(false);
