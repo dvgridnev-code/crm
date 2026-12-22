@@ -54,7 +54,8 @@ td.od{background:var(--od);color:#fff;font-weight:600}
 .cc-tag{font-size:12px;color:var(--mu)}
 .cc-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cc-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-@media(max-width:540px){.cc-g2,.cc-g3{grid-template-columns:1fr}}
+.cc-g2>div,.cc-g3>div{min-width:0}
+@media(max-width:540px) and (hover:none) and (pointer:coarse){.cc-g2,.cc-g3{grid-template-columns:1fr}}
 .ac-box{position:relative}
 .ac-list{display:none;position:absolute;left:0;right:0;top:100%;margin-top:2px;background:var(--card);border:1px solid var(--ln);border-radius:6px;box-shadow:0 6px 20px #0003;max-height:210px;overflow:auto;z-index:12}
 .ac-it{padding:9px 10px;border-bottom:1px solid var(--ln);cursor:pointer;font-size:14px}
@@ -123,9 +124,10 @@ td.od{background:var(--od);color:#fff;font-weight:600}
         <div><label>Телефон 2</label><input id="cc_t2" type="tel"></div>
       </div>
       <div><label>email</label><input id="cc_em" type="email"></div>
-      <div class="cc-g2">
+      <div class="cc-g3">
         <div><label>Тип</label><select id="cc_tp"><option value="">—</option><option value="1">1 — ТОП</option><option value="2">2 — Нач</option><option value="3">3 — Ряд</option></select></div>
-        <div><label>Эмоц конт</label><input id="cc_ec" placeholder="0–10"></div>
+        <div><label>Эмоц конт</label><input id="cc_ec" inputmode="numeric" placeholder="0–10"></div>
+        <div><label>Встреча</label><input id="cc_vs" inputmode="numeric"></div>
       </div>
     </div>
   </div>
@@ -648,7 +650,7 @@ function openCC(){
     $('#cc_h').value='';$('#cc_s').value='';$('#cc_inn').value='';$('#cc_rev').value='';$('#cc_et').value='х';
   }
   $('#cc_fio').value='';$('#cc_pos').value='';$('#cc_t1').value='';$('#cc_t2').value='';
-  $('#cc_em').value='';$('#cc_tp').value='';$('#cc_ec').value='';
+  $('#cc_em').value='';$('#cc_tp').value='';$('#cc_ec').value='';$('#cc_vs').value='';
   $('#cc_hl').style.display='none';$('#cc_sl').style.display='none';
   updateCCStatus(false);
   $('#cc').style.display='block';
@@ -662,7 +664,7 @@ $('#ccs').onclick=()=>{
   const inn=$('#cc_inn').value.trim(),rev=$('#cc_rev').value.trim(),stage=$('#cc_et').value;
   const fio=$('#cc_fio').value.trim(),pos=$('#cc_pos').value.trim();
   const tel1=$('#cc_t1').value.trim(),tel2=$('#cc_t2').value.trim(),email=$('#cc_em').value.trim();
-  const type=$('#cc_tp').value,emoc=$('#cc_ec').value.trim();
+  const type=$('#cc_tp').value,emoc=$('#cc_ec').value.trim(),vstrecha=$('#cc_vs').value.trim();
 
   if(!hold){alert('Укажите Холдинг');$('#cc_h').focus();return}
   if(!sub){alert('Укажите Подразделение');$('#cc_s').focus();return}
@@ -697,7 +699,7 @@ $('#ccs').onclick=()=>{
     lab();
   }
 
-  const payload={a:'add_cc',kom_ID:komId,isNewCom,hold:actualHold,sub:actualSub,inn,rev,stage,kon_ID:konId,fio,pos,tel1,tel2,email,type,emoc};
+  const payload={a:'add_cc',kom_ID:komId,isNewCom,hold:actualHold,sub:actualSub,inn,rev,stage,kon_ID:konId,fio,pos,tel1,tel2,email,type,emoc,vstrecha};
   QUEUE.push({qid:uid('q_'),type:'cc',id:konId,payload,retries:0});
   SYNC_GEN++;
   saveQueue();
