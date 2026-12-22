@@ -7,12 +7,24 @@
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b2430;--mu:#6b7686;--ln:#dde1e8;--ac:#1f3a5f;--ck:#2e9e4f;--cp:#c98a00;--od:#ea9999}
 @media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e6e9ee;--mu:#8e99aa;--ln:#2d3644;--ac:#6f9ad6;--ck:#3cb863;--cp:#f2c200;--od:#b85d5d}}
 *{box-sizing:border-box}body{margin:0;font:14px Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx)}
-header{padding:10px 14px;color:var(--mu);display:flex;justify-content:space-between;align-items:center}
+header{padding:8px 12px;color:var(--mu);display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ln);background:var(--bg);position:sticky;top:0;z-index:4}
+#cnt{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px}
+.stat-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--ln);font-size:13px}
+.srch{flex:1;min-width:160px;max-width:420px;margin:0 auto;position:relative;display:flex;align-items:center}
+.srch-ic{position:absolute;left:9px;width:15px;height:15px;color:var(--mu);pointer-events:none;flex-shrink:0}
+#q{width:100%;padding:6px 28px 6px 30px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+#q:focus{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 18%,transparent)}
+#qx{display:none;position:absolute;right:5px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu);font-size:13px;line-height:22px;text-align:center;cursor:pointer}
+#qx:hover{background:var(--bg);color:var(--tx)}
+.hdr-r{display:flex;align-items:center;gap:8px;margin-left:auto;white-space:nowrap}
+#ov{width:auto;padding:5px 11px;font-size:13px;border-radius:8px;cursor:pointer;white-space:nowrap}
+#ov.has-od:not(.p){border-color:var(--od);color:#b83232}
+@media(prefers-color-scheme:dark){#ov.has-od:not(.p){color:#f2a6a6}}
 table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
 th{cursor:pointer;white-space:nowrap;text-align:left;font-weight:600;font-size:12px;color:var(--mu);padding:6px 8px;border-bottom:1px solid var(--ln)}
 td{padding:6px 8px;border-bottom:1px solid var(--ln)}tr.t{cursor:pointer}tr.t:active{background:var(--bg)}
 .sq{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle}
-.fab{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px}
+.fab{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px;cursor:pointer}
 #m{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
 #m .bar,#cc .bar{position:sticky;top:0;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--ln);z-index:2}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px;max-width:1000px;margin:auto}
@@ -34,7 +46,7 @@ button.pick{text-align:left;min-height:42px;cursor:pointer}
 #fm label{display:flex;gap:8px;align-items:center;margin:0;padding:7px 4px;color:var(--tx);font-size:14px}#fm input{width:auto}
 td.od{background:var(--od);color:#fff;font-weight:600}
 #dos{display:none;position:fixed;inset:0;background:var(--bg);z-index:8;flex-direction:column}#dos .bar{position:static}#dsa{flex:1;border-radius:0;border:0;font-size:14px;line-height:1.45;padding:14px;white-space:pre-wrap;resize:none}.dsl{cursor:pointer;margin-left:4px}
-#st{cursor:pointer;user-select:none;white-space:nowrap}
+#st{cursor:pointer;user-select:none;white-space:nowrap;font-size:16px;padding:2px 4px}
 #cc{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:8}
 .cc-wrap{max-width:680px;margin:auto;padding:14px}
 .cc-card{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:12px 14px 16px;margin-bottom:14px}
@@ -50,9 +62,21 @@ td.od{background:var(--od);color:#fff;font-weight:600}
 .ac-it:last-child{border-bottom:0}
 .ac-it:hover,.ac-it:active{background:var(--bg)}
 .ac-it small{display:block;color:var(--mu);font-size:12px}
-@media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{font-size:13px}}
+.empty{text-align:center;color:var(--mu);padding:28px 12px;font-size:14px}
+@media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{flex-wrap:wrap;gap:6px 8px;padding:8px}.srch{order:3;flex:1 1 100%;max-width:none;margin:0}}
 </style></head><body>
-<header><span id="cnt"></span><button id="ov" class="b" style="width:auto;padding:4px 12px">Просрочено: 0</button><span id="st" title="Синхронизировать">⟳</span></header>
+<header>
+  <span id="cnt"></span>
+  <div class="srch">
+    <svg class="srch-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+    <input id="q" type="text" placeholder="Поиск по всем задачам…" autocomplete="off" spellcheck="false">
+    <button id="qx" type="button" aria-label="Очистить поиск" title="Очистить (Esc)">✕</button>
+  </div>
+  <div class="hdr-r">
+    <button id="ov" class="b">Просрочено: 0</button>
+    <span id="st" title="Синхронизировать">⟳</span>
+  </div>
+</header>
 <div id="su" style="display:none;padding:14px;max-width:520px"><b>Подключение</b><label>Адрес веб-приложения Apps Script</label><input id="sa"><label>Пароль (TOKEN)</label><input id="stk" type="password"><p id="sm" style="color:#e03131"></p><button class="p" id="sb">Подключить</button></div>
 <table><thead><tr><th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело"><th data-k="z" data-n="Задача"><th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания"></tr></thead><tbody id="tb"></tbody></table>
 <button class="fab" id="add" aria-label="Новая задача">+</button>
@@ -117,7 +141,10 @@ td.od{background:var(--od);color:#fff;font-weight:600}
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const IC={звонок:'📞',встреча:'🤝',письмо:'✉️',документ:'📄'},CL={к:'#2e9e4f',п:'#f2c200',х:'#1c8fe0'};
 const uid=(p='zad_')=>p+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10));
-const fmtNow=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}.${p(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const pad2=n=>String(n).padStart(2,'0');
+const localISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`};
+const localDMY=()=>{const d=new Date();return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`};
+const fmtNow=()=>{const d=new Date();return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
 const norm=s=>String(s??'').trim().toLowerCase();
 const nextSeqId=(list,prefix)=>{
   let max=0;
@@ -328,49 +355,140 @@ async function refresh(manual=false){
 }
 
 const com=id=>D.coms.find(c=>c.id===id)||{};
+const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
 const comParts=c=>{
   if(!c)return {hold:'',sub:''};
   if(c.hold!=null||c.sub!=null)return {hold:String(c.hold||'').trim(),sub:String(c.sub||'').trim()};
   const p=String(c.name||'').split('|');
   return {hold:(p[0]||'').trim(),sub:p.slice(1).join('|').trim()};
 };
-let SK='t',SD=1;
-const SO={t:t=>t['Дата']+t['Время'],p:t=>t['Приоритет'],d:t=>t['Дело'],z:t=>String(t['Задача']).toLowerCase(),e:t=>'кпх'.indexOf(com(t.kom_ID).stage)+1||9,c:t=>String(com(t.kom_ID).name).toLowerCase()};
-const VL={t:t=>{const d=t['Дата'].split('-');return d[2]+'.'+d[1]+'.'+d[0].slice(2)},p:t=>t['Приоритет'],d:t=>t['Дело'],z:t=>t['Задача'],
- e:t=>({к:'к — клиент',п:'п — прогрев',х:'х — холодный'}[com(t.kom_ID).stage]||'—'),c:t=>com(t.kom_ID).name||'—'};
-let FL={},OD=false;
+
+// По умолчанию при запуске: задачи на сегодня, упорядоченные по приоритету
+let SK='p',SD=1;
+let FL={t:new Set([localDMY()])},OD=false,Q='';
+
+const SO={
+  t:t=>(t['Дата']||'')+(t['Время']||''),
+  p:t=>(t['Приоритет']||'Z9')+'|'+(t['Дата']||'')+(t['Время']||''),
+  d:t=>t['Дело']||'',
+  z:t=>String(t['Задача']||'').toLowerCase(),
+  e:t=>'кпх'.indexOf(com(t.kom_ID).stage)+1||9,
+  c:t=>String(com(t.kom_ID).name||'').toLowerCase()
+};
+const VL={
+  t:t=>{const d=t['Дата']?t['Дата'].split('-'):[];return d.length===3?d[2]+'.'+d[1]+'.'+d[0].slice(2):'—'},
+  p:t=>t['Приоритет'],
+  d:t=>t['Дело'],
+  z:t=>t['Задача'],
+  e:t=>({к:'к — клиент',п:'п — прогрев',х:'х — холодный'}[com(t.kom_ID).stage]||'—'),
+  c:t=>com(t.kom_ID).name||'—'
+};
+
 const od=t=>t['Дата']?new Date(t['Дата']+'T'+(t['Время']||'17:00'))<new Date():false;
 $('#ov').onclick=()=>{OD=!OD;draw()};
+
+function taskSearchText(t){
+  const c=com(t.kom_ID);
+  const konNames=String(t.kon_ID||'').split(',').map(x=>cn(x.trim())).filter(Boolean).join(' ');
+  return [c.name,t['Задача'],t['Описание'],t['Контакт'],konNames].join(' ').toLowerCase();
+}
+function matchQuery(t,tokens){
+  const hay=taskSearchText(t);
+  return tokens.every(w=>hay.includes(w));
+}
+
+$('#q').oninput=()=>{
+  Q=$('#q').value;
+  $('#qx').style.display=Q?'block':'none';
+  draw();
+};
+$('#qx').onclick=()=>{
+  Q='';$('#q').value='';$('#qx').style.display='none';
+  draw();$('#q').focus();
+};
+$('#q').onkeydown=e=>{
+  if(e.key==='Escape'&&Q){
+    Q='';$('#q').value='';$('#qx').style.display='none';
+    draw();$('#q').blur();
+  }
+};
+
 document.querySelector('thead').onclick=e=>{const h=e.target.closest('th');if(!h)return;e.stopPropagation();fmenu(h.dataset.k,h)};
 document.addEventListener('click',e=>{
   if(!e.target.closest('#fm'))$('#fm').style.display='none';
   if(!e.target.closest('.ac-box')){$('#cc_hl').style.display='none';$('#cc_sl').style.display='none'}
 });
-function fmenu(k,h){const vals=[...new Set(D.tasks.map(VL[k]))].sort((a,b)=>String(a).localeCompare(String(b),'ru',{numeric:true})),cur=FL[k],m=$('#fm');
- m.innerHTML=`<div class="fb"><button class="b" data-a="asc">Сортировать А→Я</button><button class="b" data-a="desc">Сортировать Я→А</button></div>
- ${k==='c'?'<div class="fb"><button class="b" data-a="ce">Цвет: к→п→х</button><button class="b" data-a="cd">Цвет: х→п→к</button></div>':''}<div class="fl">${vals.map((v,i)=>`<label><input type="checkbox" data-v="${i}" ${!cur||cur.has(v)?'checked':''}> ${E(v)||'(пусто)'}</label>`).join('')}</div>
- <div class="fb"><button class="b" data-a="all">Все</button><button class="b" data-a="none">Снять</button><button class="p" data-a="ok">OK</button></div>`;
- const r=h.getBoundingClientRect();m.style.left=Math.max(4,Math.min(r.left,innerWidth-270))+'px';m.style.top=r.bottom+'px';m.style.display='block';
- m.onclick=ev=>{const a=ev.target.dataset.a;if(!a)return;const bx=[...m.querySelectorAll('input')];
-  if(a==='all')bx.forEach(x=>x.checked=true);else if(a==='none')bx.forEach(x=>x.checked=false);
-  else{if(a==='asc'||a==='desc'){SK=k;SD=a==='asc'?1:-1}if(a==='ce'||a==='cd'){SK='e';SD=a==='ce'?1:-1}
-   const on=bx.filter(x=>x.checked).map(x=>vals[x.dataset.v]);if(on.length===vals.length)delete FL[k];else FL[k]=new Set(on);
-   m.style.display='none';draw()}}}
+function fmenu(k,h){
+  const vals=[...new Set(D.tasks.map(VL[k]))].sort((a,b)=>String(a).localeCompare(String(b),'ru',{numeric:true}));
+  const cur=FL[k],m=$('#fm');
+  m.innerHTML=`<div class="fb"><button class="b" data-a="asc">Сортировать А→Я</button><button class="b" data-a="desc">Сортировать Я→А</button></div>
+  ${k==='c'?'<div class="fb"><button class="b" data-a="ce">Цвет: к→п→х</button><button class="b" data-a="cd">Цвет: х→п→к</button></div>':''}<div class="fl">${vals.map((v,i)=>`<label><input type="checkbox" data-v="${i}" ${!cur||cur.has(v)?'checked':''}> ${E(v)||'(пусто)'}</label>`).join('')}</div>
+  <div class="fb"><button class="b" data-a="all">Все</button><button class="b" data-a="none">Снять</button><button class="p" data-a="ok">OK</button></div>`;
+  const r=h.getBoundingClientRect();m.style.left=Math.max(4,Math.min(r.left,innerWidth-270))+'px';m.style.top=r.bottom+'px';m.style.display='block';
+  m.onclick=ev=>{
+    const a=ev.target.dataset.a;if(!a)return;
+    const bx=[...m.querySelectorAll('input')];
+    if(a==='all')bx.forEach(x=>x.checked=true);
+    else if(a==='none')bx.forEach(x=>x.checked=false);
+    else{
+      if(a==='asc'||a==='desc'){SK=k;SD=a==='asc'?1:-1}
+      if(a==='ce'||a==='cd'){SK='e';SD=a==='ce'?1:-1}
+      const on=bx.filter(x=>x.checked).map(x=>vals[x.dataset.v]);
+      if(on.length===vals.length)delete FL[k];else FL[k]=new Set(on);
+      m.style.display='none';draw();
+    }
+  };
+}
 
 function draw(){
- const errIds=new Set(QUEUE.filter(q=>q.type==='task'&&q.err).map(q=>q.id));
- const f=SO[SK],NO=D.tasks.filter(od).length,L=D.tasks.filter(t=>(!OD||od(t))&&Object.entries(FL).every(([k,v])=>v.has(VL[k](t)))).sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*SD});
- document.querySelectorAll('th').forEach(h=>h.textContent=h.dataset.n+(h.dataset.k===SK||(h.dataset.k==='c'&&SK==='e')?(SD>0?' ▲':' ▼'):'')+(FL[h.dataset.k]?' ●':''));
- $('#ov').textContent='Просрочено: '+NO;$('#ov').classList.toggle('p',OD);$('#ov').classList.toggle('b',!OD);
- const allComs=[...new Set(L.map(t=>t.kom_ID))];
- const cK=allComs.filter(id=>com(id).stage==='к').length;
- const cP=allComs.filter(id=>com(id).stage==='п').length;
- $('#cnt').innerHTML=`Задач: ${L.length}&nbsp;&nbsp;Компаний: ${allComs.length} / <b style="color:var(--ck)">${cK}</b> / <b style="color:var(--cp)">${cP}</b>`;
- $('#tb').innerHTML=L.map(t=>{const c=com(t.kom_ID),d=t['Дата']?t['Дата'].split('-'):['','',''];
-  const syncErr=errIds.has(t.zad_ID)?'<span style="color:#e03131" title="Ожидает связи с сервером">⚠️</span> ':'';
-  return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]?d[2]+'.'+d[1]+'.'+d[0].slice(2):'—'} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${syncErr}${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(String(c.name||'').split('|').pop().trim())}</tr>`}).join('')}
+  const errIds=new Set(QUEUE.filter(q=>q.type==='task'&&q.err).map(q=>q.id));
+  const f=SO[SK];
+  const NO=D.tasks.filter(od).length;
+  const tokens=Q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const searching=tokens.length>0;
 
-const cn=id=>(D.cons.find(c=>c.id===id)||{}).name||'';
+  let L;
+  if(searching){
+    // Глобальный поиск ищет по всем датам, игнорируя фильтры дат и просрочки
+    L=D.tasks.filter(t=>matchQuery(t,tokens));
+  }else if(OD){
+    // При активной кнопке «Просрочено» показываем все просроченные, не режем фильтром даты
+    L=D.tasks.filter(t=>od(t)&&Object.entries(FL).every(([k,v])=>k==='t'||v.has(VL[k](t))));
+  }else{
+    L=D.tasks.filter(t=>Object.entries(FL).every(([k,v])=>v.has(VL[k](t))));
+  }
+
+  L=L.sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*SD});
+
+  document.querySelectorAll('th').forEach(h=>{
+    const activeFl=!searching&&!(OD&&h.dataset.k==='t')&&FL[h.dataset.k];
+    h.textContent=h.dataset.n+(h.dataset.k===SK||(h.dataset.k==='c'&&SK==='e')?(SD>0?' ▲':' ▼'):'')+(activeFl?' ●':'');
+  });
+
+  const ovBtn=$('#ov');
+  ovBtn.textContent='Просрочено: '+NO;
+  ovBtn.classList.toggle('p',OD&&!searching);
+  ovBtn.classList.toggle('b',!OD||searching);
+  ovBtn.classList.toggle('has-od',NO>0);
+
+  const allComs=[...new Set(L.map(t=>t.kom_ID))];
+  const cK=allComs.filter(id=>com(id).stage==='к').length;
+  const cP=allComs.filter(id=>com(id).stage==='п').length;
+  $('#cnt').innerHTML=`<span>Задач: <b>${L.length}</b></span><span class="stat-pill" title="Всего компаний / Клиенты / Прогрев">${allComs.length} / <b style="color:var(--ck)">${cK}</b> / <b style="color:var(--cp)">${cP}</b></span>`;
+
+  if(!L.length){
+    const msg=searching?'Ничего не найдено':(OD?'Просроченных задач нет':'На выбранную дату задач нет');
+    $('#tb').innerHTML=`<tr><td colspan="6" class="empty">${msg}</td></tr>`;
+    return;
+  }
+
+  $('#tb').innerHTML=L.map(t=>{
+    const c=com(t.kom_ID),d=t['Дата']?t['Дата'].split('-'):['','',''];
+    const syncErr=errIds.has(t.zad_ID)?'<span style="color:#e03131" title="Ожидает связи с сервером">⚠️</span> ':'';
+    return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]?d[2]+'.'+d[1]+'.'+d[0].slice(2):'—'} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${syncErr}${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(String(c.name||'').split('|').pop().trim())}</tr>`;
+  }).join('');
+}
+
 function lab(){$('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
  $('#ct').textContent=T.kon.length?T.kon.map(cn).join(', '):(T.kom_ID?'Выбрать контакты':'Сначала компания');
  $('#tel').innerHTML=T.kon.map(id=>{const c=D.cons.find(c=>c.id===id);return c?c.tel.map(n=>`<a class="tel" href="tel:${n.replace(/[^\d+]/g,'')}">${E(n)}</a>`).join(''):''}).join('')}
@@ -409,7 +527,7 @@ function lnk(){const m=($('#tk').value+'\n'+$('#ds').value).match(/https?:\/\/[^
 $('#ds').oninput=$('#tk').oninput=lnk;
 
 function open(t){
- T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:new Date().toISOString().slice(0,10),Время:'',Приоритет:'B2',Дело:'звонок'};
+ T=t?{...t}:{'Статус':'В работе',kom_ID:'',kon_ID:'',Дата:localISO(),Время:'',Приоритет:'B2',Дело:'звонок'};
  T.kon=String(T.kon_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
  $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];$('#rm').value='0';
  $('#tk').value=T['Задача']||'';$('#ds').value=t?(T['Описание']||''):TPL;$('#cl2').value='';lab();lnk();
