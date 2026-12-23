@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crm-cache-v12';
+const CACHE_NAME = 'crm-cache-v13';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,7 +16,6 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || e.request.url.includes('script.google.com')) return;
-
   e.respondWith(
     caches.match(e.request).then(cached => {
       const fresh = fetch(e.request).then(res => {
