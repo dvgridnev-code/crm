@@ -14,10 +14,10 @@
 .bdg{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--bg);color:var(--tx);font-weight:600}
 .bdg.red{background:var(--od);color:#fff}
 .bdg.grn{background:var(--ck);color:#fff}
-header{padding:7px 10px;color:var(--mu);display:flex;align-items:center;gap:8px}
-#cnt{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;flex-shrink:0}
+header{padding:7px 10px;color:var(--mu);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cnt{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;flex-shrink:0;flex-wrap:wrap}
 .stat-pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:6px;background:var(--card);border:1px solid var(--ln);font-size:13px}
-.srch{flex:1;min-width:80px;position:relative;display:flex;align-items:center}
+.srch{flex:1;min-width:90px;position:relative;display:flex;align-items:center}
 #q{width:100%;padding:5px 26px 5px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);font-size:13px;outline:none}
 #q:focus{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 18%,transparent)}
 #qx{display:none;position:absolute;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mu);font-size:13px;line-height:22px;text-align:center;cursor:pointer}
@@ -32,6 +32,8 @@ header{padding:7px 10px;color:var(--mu);display:flex;align-items:center;gap:8px}
 table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
 th{cursor:pointer;white-space:nowrap;text-align:left;font-weight:600;font-size:12px;color:var(--mu);padding:6px 8px;border-bottom:1px solid var(--ln)}
 td{padding:6px 8px;border-bottom:1px solid var(--ln)}tr.t,tr.ct{cursor:pointer}tr.t:active,tr.ct:active{background:var(--bg)}
+#ttbl.ops .scol{display:none}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
 .sq{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle}
 .ktb{display:inline-block;padding:2px 7px;border-radius:5px;font-weight:700;font-size:11px;white-space:nowrap}
 .kt-kt{background:#2e9e4f;color:#fff}.kt-k{background:#f2c200;color:#1b2430}.kt-b{background:#e8590c;color:#fff}.kt-no{background:#868e96;color:#fff}.kt-ot{background:#495057;color:#fff}.kt-em{background:var(--bg);color:var(--mu)}
@@ -40,18 +42,24 @@ td{padding:6px 8px;border-bottom:1px solid var(--ln)}tr.t,tr.ct{cursor:pointer}t
 .fab{position:fixed;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 4px 14px #0003}
 #m,#cc,#cm,#fm2{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:5}
 #cc{z-index:8}#cm{z-index:6}#fm2{z-index:6}
-#m .bar,#cc .bar,#cm .bar,#fm2 .bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--ln);z-index:2}
+#m .bar,#cc .bar,#cm .bar,#fm2 .bar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--ln);z-index:2;flex-wrap:wrap}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px;max-width:1000px;margin:auto}
 @media(max-width:700px){.g{grid-template-columns:1fr}}
 label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
 input,select,textarea,button{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:9px;width:100%}
 textarea{min-height:110px;resize:vertical}.row{display:flex;gap:8px;align-items:center}
 button.p{background:var(--ac);color:#fff;border:0;width:auto;padding:9px 14px;cursor:pointer}
-button.gbtn{background:var(--ck);color:#fff;border:0;width:auto;padding:9px 14px;cursor:pointer;font-weight:600}
+button.gbtn{background:var(--ck);color:#fff;border:0;width:auto;padding:9px 12px;cursor:pointer;font-weight:600}
+button.mbtn{background:#0b7285;color:#fff;border:0;width:auto;padding:9px 12px;cursor:pointer;font-weight:600}
 button.b{width:auto;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 .seg{display:flex;gap:6px;margin-top:4px}
 .seg button{flex:1;padding:8px;font-weight:600;cursor:pointer}
 .seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.deal-row{display:flex;gap:8px;align-items:flex-end;margin-top:4px;flex-wrap:wrap}
+.deal-row>div{flex:1;min-width:95px}
+.deal-row label{margin-top:6px}
+#ord_btn{white-space:nowrap;padding:9px 13px;height:38px}
 #h{background:var(--card);border:1px solid var(--ln);border-radius:6px;padding:10px;max-height:70vh;overflow:auto}
 .i{padding:8px 0;border-bottom:1px solid var(--ln)}.i small{color:var(--mu)}.i div{white-space:pre-wrap}
 a.lk{display:inline-block;margin:6px 8px 0 0;padding:8px 14px;border:1px solid var(--ln);border-radius:6px;background:var(--card);color:var(--ac);font-weight:600;text-decoration:none}
@@ -83,12 +91,12 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
 .kt-pills button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .empty{text-align:center;color:var(--mu);padding:28px 12px;font-size:14px}
 @media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{padding:6px 8px;gap:6px}.cdesc{max-width:130px}}
-@media(max-width:480px){header{flex-wrap:wrap}.srch{order:3;flex:1 1 100%;min-width:0}}
+@media(max-width:480px){.srch{order:3;flex:1 1 100%;min-width:0}}
 </style></head><body>
 
 <div class="top">
   <nav class="tabs">
-    <button class="tab" data-tab="cold">Холодные <span class="bdg" id="bcold">0</span></button>
+    <button class="tab" data-tab="cold">Холодные <span class="bdg" id="bcold">0/0/0</span></button>
     <button class="tab on" data-tab="sales">Продажи <span class="bdg" id="bsales">0</span></button>
     <button class="tab" data-tab="ops">Операционка <span class="bdg" id="bops">0</span></button>
   </nav>
@@ -111,7 +119,8 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
 
 <table id="ttbl"><thead><tr>
   <th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело">
-  <th data-k="z" data-n="Задача"><th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания">
+  <th data-k="z" data-n="Задача"><th class="scol" data-k="r" data-n="₽"><th class="scol" data-k="pc" data-n="%">
+  <th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания">
 </tr></thead><tbody id="tb"></tbody></table>
 
 <table id="ctbl" style="display:none"><thead><tr>
@@ -149,6 +158,11 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
     </div>
     <label>Контакты (до 3)</label><button class="pick" id="ct"></button><div id="tel"></div>
     <label>Задача</label><input id="tk">
+    <div class="deal-row" id="deal_box">
+      <div><label>Сумма (млн ₽)</label><input id="sum_in" inputmode="decimal" placeholder="Напр. 1,5"></div>
+      <div><label>Вероятность (%)</label><input id="pct_in" inputmode="numeric" placeholder="0–100"></div>
+      <button type="button" class="gbtn" id="ord_btn">Заказ размещён</button>
+    </div>
     <label>Описание</label><textarea id="ds"></textarea><div id="lk"></div>
     <label>Результат</label><textarea id="cl2"></textarea>
   </div><div>
@@ -161,7 +175,8 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
 <div id="cm">
   <div class="bar">
     <button class="b" id="cmx">✕</button>
-    <span class="row">
+    <span class="row" style="flex-wrap:wrap">
+      <button class="mbtn" id="cm_meet" title="Перевести в прогрев и зафиксировать назначенную встречу">Встреча в прогрев</button>
       <button class="gbtn" id="cm_prom">В прогрев (→ П)</button>
       <button class="p" id="cms">Сохранить</button>
     </span>
@@ -252,16 +267,21 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
 <div class="row" style="margin-top:8px"><button class="b" id="ao">Открыть задачу</button><button class="p" id="ac">Закрыть</button></div></div></div>
 
 <script>
+const SALES_PLAN=40;
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const IC={звонок:'📞',встреча:'🤝',письмо:'✉️',документ:'📄'},CL={к:'#2e9e4f',п:'#f2c200',х:'#1c8fe0'};
 const uid=(p='zad_')=>p+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10));
 const pad2=n=>String(n).padStart(2,'0');
 const localISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`};
+const localMonth=()=>localISO().slice(0,7);
 const localDMY=()=>{const d=new Date();return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)}`};
 const fmtISO=iso=>{if(!iso)return '—';const p=iso.split('-');return p.length===3?`${p[2]}.${p[1]}.${p[0].slice(2)}`:iso};
 const fmtNow=()=>{const d=new Date();return `${pad2(d.getDate())}.${pad2(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`};
 const norm=s=>String(s??'').trim().toLowerCase();
 const normK=v=>{const s=norm(v);return(s==='о'||s==='o'||s.startsWith('опер'))?'О':'П'};
+const parseNum=v=>{if(v===''||v==null)return '';const n=Number(String(v).replace(/\s+/g,'').replace(',','.'));return isNaN(n)?'':n};
+const fmtMln=v=>{const n=parseNum(v);if(n==='')return '';const r=Math.round(n*100)/100;return String(r).replace('.',',')};
+const fmtRev=v=>{const n=parseNum(v);if(n==='')return v||'—';const r=n>=10?Math.round(n):Math.round(n*10)/10;return String(r).replace('.',',')};
 const nextSeqId=(list,prefix)=>{
   let max=0;const re=new RegExp('^'+prefix+'(\\d+)$','i');
   for(const item of list){const m=String(item.id||'').trim().match(re);if(m){const n=parseInt(m[1],10);if(n>max)max=n}}
@@ -274,8 +294,8 @@ const extractPhones=txt=>{
 };
 
 let API=localStorage.api,TOK=localStorage.tok;
-let D={coms:[],cons:[],tasks:[]};
-try{D=JSON.parse(localStorage.D)||D}catch(e){}
+let D={coms:[],cons:[],tasks:[],salesMonth:0,salesMonthKey:localMonth(),coldStats:{date:localISO(),calls:0,warm:0,meet:0}};
+try{const parsed=JSON.parse(localStorage.D);if(parsed&&typeof parsed==='object')D={...D,...parsed}}catch(e){}
 let COLD=[];
 try{COLD=JSON.parse(localStorage.COLD||'[]')}catch(e){}
 if(!Array.isArray(COLD))COLD=[];
@@ -285,7 +305,7 @@ if(!Array.isArray(QUEUE))QUEUE=[];
 
 let TAB='sales'; // 'cold' | 'sales' | 'ops'
 let COLD_KT='ALL',COLD_SORT='rev',COLD_LOADED=false,COLD_LOADING=false;
-let T=null,CM=null,CC_COLD=null,H=[],LOCAL_HIST=[],DOS_CACHE={};
+let T=null,CM=null,CC_COLD=null,CC_MEET=false,H=[],LOCAL_HIST=[],DOS_CACHE={};
 let SYNCING=false,PULLING=false,SYNC_GEN=0,SYNC_TIMER=null;
 const IN_FLIGHT=new Set();
 
@@ -293,6 +313,17 @@ $('#pr').innerHTML=[...'ABCD'].flatMap(l=>[1,2,3].map(n=>`<option>${l}${n}</opti
 const saveQueue=()=>{localStorage.QUEUE=JSON.stringify(QUEUE);updateSyncUI()};
 const saveD=()=>{localStorage.D=JSON.stringify(D)};
 const saveCold=()=>{try{localStorage.COLD=JSON.stringify(COLD)}catch(e){}};
+
+function getColdStats(){
+  const today=localISO();
+  if(!D.coldStats||D.coldStats.date!==today)D.coldStats={date:today,calls:0,warm:0,meet:0};
+  return D.coldStats;
+}
+function getSalesMonth(){
+  const cur=localMonth();
+  if(D.salesMonthKey!==cur){D.salesMonthKey=cur;D.salesMonth=0}
+  return Number(D.salesMonth)||0;
+}
 
 function remapId(kind,oldId,newId){
   if(!oldId||!newId||oldId===newId)return;
@@ -406,7 +437,11 @@ async function loadCold(force=false){
   COLD_LOADING=true;updateSyncUI();
   try{
     const res=await get('cold');
-    if(Array.isArray(res.items)){COLD=res.items;COLD_LOADED=true;saveCold();draw()}
+    if(Array.isArray(res.items)){
+      COLD=res.items;COLD_LOADED=true;saveCold();
+      if(res.stats){D.coldStats=res.stats;saveD()}
+      draw();
+    }
   }catch(e){if(e==='token'){localStorage.clear();API=TOK=null;setup('Пароль не подошёл')}}
   finally{COLD_LOADING=false;updateSyncUI()}
 }
@@ -420,7 +455,7 @@ async function refresh(manual=false){
   try{
     const fresh=await get('init');
     if(gen!==SYNC_GEN||SYNCING||QUEUE.length)return;
-    D=fresh;saveD();draw();
+    D={...D,...fresh};saveD();draw();
     if(manual&&TAB==='cold')await loadCold(true);
   }catch(e){
     if(e==='token'){localStorage.clear();API=TOK=null;QUEUE=[];saveQueue();setup('Пароль не подошёл, введите снова')}
@@ -442,12 +477,16 @@ const SO={
   p:t=>(t['Приоритет']||'Z9')+'|'+(t['Дата']||'')+(t['Время']||''),
   d:t=>t['Дело']||'',
   z:t=>String(t['Задача']||'').toLowerCase(),
+  r:t=>parseNum(t['Сумма'])===''?-1:parseNum(t['Сумма']),
+  pc:t=>parseNum(t['Вероятность'])===''?-1:parseNum(t['Вероятность']),
   e:t=>'кпх'.indexOf(com(t.kom_ID).stage)+1||9,
   c:t=>String(com(t.kom_ID).name||'').toLowerCase()
 };
 const VL={
   t:t=>{const d=t['Дата']?t['Дата'].split('-'):[];return d.length===3?d[2]+'.'+d[1]+'.'+d[0].slice(2):'—'},
   p:t=>t['Приоритет'],d:t=>t['Дело'],z:t=>t['Задача'],
+  r:t=>{const s=fmtMln(t['Сумма']);return s?s:'—'},
+  pc:t=>{const p=parseNum(t['Вероятность']);return p!==''?p+'%':'—'},
   e:t=>({к:'к — клиент',п:'п — прогрев',х:'х — холодный'}[com(t.kom_ID).stage]||'—'),
   c:t=>com(t.kom_ID).name||'—'
 };
@@ -507,8 +546,10 @@ function fmenu(k,h){
 
 function updateTabBadges(){
   const today=localISO();
-  const coldDone=COLD.filter(x=>x.last===today).length;
-  const bc=$('#bcold');bc.textContent=coldDone;bc.classList.toggle('grn',coldDone>0);
+  const cs=getColdStats();
+  const bc=$('#bcold');
+  bc.textContent=`${cs.calls}/${cs.warm}/${cs.meet}`;
+  bc.classList.toggle('grn',cs.calls>0||cs.warm>0||cs.meet>0);
 
   const sTasks=tabTasks('sales');
   const sTod=sTasks.filter(t=>t['Дата']===today||od(t)).length;
@@ -567,9 +608,8 @@ function drawCold(){
   else if(COLD_SORT==='old')L.sort((a,b)=>(a.last||'0000').localeCompare(b.last||'0000'));
   else L.sort((a,b)=>a.hold.localeCompare(b.hold,'ru'));
 
-  const today=localISO();
-  const doneToday=COLD.filter(x=>x.last===today).length;
-  $('#cnt').innerHTML=`<span>База: <b>${L.length}</b></span><span class="stat-pill">Сегодня: <b style="color:var(--ck)">${doneToday}</b></span>`;
+  const cs=getColdStats();
+  $('#cnt').innerHTML=`<span>База: <b>${L.length}</b></span><span class="stat-pill" title="Прозвонено / В прогрев / Встреча (за сегодня)"><b>${cs.calls}</b> / <b style="color:var(--cp)">${cs.warm}</b> / <b style="color:var(--ck)">${cs.meet}</b></span>`;
 
   if(!L.length){
     $('#ctb').innerHTML=`<tr><td colspan="5" class="empty">${COLD_LOADING?'Загрузка базы…':'Нет компаний по фильтру'}</td></tr>`;
@@ -577,7 +617,7 @@ function drawCold(){
   }
   const lim=L.slice(0,200);
   $('#ctb').innerHTML=lim.map(x=>`<tr class="ct" data-row="${x.row}">
-    <td><b>${E(x.rev||'—')}</b></td>
+    <td><b>${E(fmtRev(x.rev))}</b></td>
     <td>${E(x.hold)}<span class="csub">${E([x.sub,x.city,x.prod].filter(Boolean).join(' · '))}</span></td>
     <td><span class="ktb ${ktClass(x.kt)}">${E(x.kt||'—')}</span></td>
     <td style="white-space:nowrap;font-size:12px">${E(fmtISO(x.last))}</td>
@@ -590,15 +630,17 @@ function draw(){
   if(TAB==='cold'){drawCold();return}
 
   $('#ttbl').style.display='table';$('#ctbl').style.display='none';
+  $('#ttbl').classList.toggle('ops',TAB==='ops');
   $('#cbar').style.display='none';$('#ov').style.display='inline-block';$('#add').style.display='block';
 
   const base=tabTasks(TAB);
   const errIds=new Set(QUEUE.filter(q=>q.type==='task'&&q.err).map(q=>q.id));
-  const f=SO[SK];
+  const f=SO[SK]||SO.p;
   const NO=base.filter(od).length;
   const tokens=Q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const searching=tokens.length>0;
 
+  const activeFilters=Object.entries(FL).filter(([k])=>!(TAB==='ops'&&(k==='r'||k==='pc')));
   let L;
   if(searching){
     L=base.filter(t=>{
@@ -607,9 +649,9 @@ function draw(){
       return tokens.every(w=>hay.includes(w));
     });
   }else if(OD){
-    L=base.filter(t=>od(t)&&Object.entries(FL).every(([k,v])=>k==='t'||v.has(VL[k](t))));
+    L=base.filter(t=>od(t)&&activeFilters.every(([k,v])=>k==='t'||v.has(VL[k](t))));
   }else{
-    L=base.filter(t=>Object.entries(FL).every(([k,v])=>v.has(VL[k](t))));
+    L=base.filter(t=>activeFilters.every(([k,v])=>v.has(VL[k](t))));
   }
   L=L.sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*SD});
 
@@ -624,27 +666,35 @@ function draw(){
   ovBtn.classList.toggle('b',!OD||searching);
   ovBtn.classList.toggle('has-od',NO>0);
 
+  const allComs=[...new Set(L.map(t=>t.kom_ID))];
+  const cK=allComs.filter(id=>com(id).stage==='к').length;
+  const cP=allComs.filter(id=>com(id).stage==='п').length;
+
+  let cntHtml=`<span>Задач: <b>${L.length}</b></span><span class="stat-pill" title="Всего / Клиенты / Прогрев">${allComs.length} / <b style="color:var(--ck)">${cK}</b> / <b style="color:var(--cp)">${cP}</b></span>`;
   if(TAB==='sales'){
     const fg=forgottenComs();
     $('#fgbtn').style.display='inline-block';
     $('#fgbtn').textContent='Забытые: '+fg.length;
+    const sm=fmtMln(getSalesMonth())||'0';
+    cntHtml+=`<span class="stat-pill" title="Продано в текущем месяце / План"><b style="color:var(--ck)">${sm}</b> / ${SALES_PLAN} млн</span>`;
   }else{
     $('#fgbtn').style.display='none';
   }
+  $('#cnt').innerHTML=cntHtml;
 
-  const allComs=[...new Set(L.map(t=>t.kom_ID))];
-  const cK=allComs.filter(id=>com(id).stage==='к').length;
-  const cP=allComs.filter(id=>com(id).stage==='п').length;
-  $('#cnt').innerHTML=`<span>Задач: <b>${L.length}</b></span><span class="stat-pill" title="Всего / Клиенты / Прогрев">${allComs.length} / <b style="color:var(--ck)">${cK}</b> / <b style="color:var(--cp)">${cP}</b></span>`;
-
+  const colSpan=TAB==='sales'?8:6;
   if(!L.length){
-    $('#tb').innerHTML=`<tr><td colspan="6" class="empty">${searching?'Ничего не найдено':(OD?'Просроченных задач нет':'На выбранную дату задач нет')}</td></tr>`;
+    $('#tb').innerHTML=`<tr><td colspan="${colSpan}" class="empty">${searching?'Ничего не найдено':(OD?'Просроченных задач нет':'На выбранную дату задач нет')}</td></tr>`;
     return;
   }
   $('#tb').innerHTML=L.map(t=>{
     const c=com(t.kom_ID),d=t['Дата']?t['Дата'].split('-'):['','',''];
     const syncErr=errIds.has(t.zad_ID)?'<span style="color:var(--od)">⚠️</span> ':'';
-    return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]?d[2]+'.'+d[1]+'.'+d[0].slice(2):'—'} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${syncErr}${E(t['Задача'])}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(String(c.name||'').split('|').pop().trim())}</tr>`;
+    const sumStr=fmtMln(t['Сумма']);
+    const pctNum=parseNum(t['Вероятность']);
+    const pctStr=pctNum!==''?pctNum+'%':'';
+    const ordMark=t['Заказ']?'<span title="Заказ размещён" style="color:var(--ck)">✓</span> ':'';
+    return `<tr class="t" data-id="${E(t.zad_ID)}"><td class="${od(t)?'od':''}">${d[2]?d[2]+'.'+d[1]+'.'+d[0].slice(2):'—'} ${E(t['Время'])}<td>${E(t['Приоритет'])}<td>${IC[t['Дело']]||''}<td>${syncErr}${E(t['Задача'])}<td class="scol num">${ordMark}${E(sumStr)}<td class="scol num">${E(pctStr)}<td><span class="sq" style="background:${CL[c.stage]||'transparent'}"></span><td>${E(String(c.name||'').split('|').pop().trim())}</tr>`;
   }).join('');
 }
 
@@ -667,7 +717,7 @@ $('#fm2l').onclick=e=>{
 function openCold(item){
   CM={...item};
   $('#cm_title').textContent=CM.hold+(CM.sub?' | '+CM.sub:'');
-  $('#cm_rev').textContent=CM.rev?'Оборот: '+CM.rev:'';
+  $('#cm_rev').textContent=CM.rev?'Оборот: '+fmtRev(CM.rev):'';
   $('#cm_meta').textContent=['ИНН: '+(CM.inn||'—'),CM.city,CM.prod].filter(Boolean).join(' · ');
   $('#cm_last').value=CM.last||'';
   $('#cm_intr').value=CM.intr||'';
@@ -691,10 +741,15 @@ $('#ctb').onclick=e=>{const r=e.target.closest('tr.ct');if(!r)return;const it=CO
 
 function saveColdItem(closeAfter=true){
   if(!CM)return;
-  CM.last=$('#cm_last').value;CM.intr=$('#cm_intr').value.trim();CM.desc=$('#cm_desc').value;
+  const today=localISO();
   const idx=COLD.findIndex(x=>x.row===CM.row);
+  const prevLast=idx!==-1?COLD[idx].last:'';
+  CM.last=$('#cm_last').value;CM.intr=$('#cm_intr').value.trim();CM.desc=$('#cm_desc').value;
   if(idx!==-1)COLD[idx]={...CM};
   saveCold();
+  if(prevLast!==today&&CM.last===today){
+    const cs=getColdStats();cs.calls++;saveD();
+  }
   const payload={a:'cold_upd',row:CM.row,hold:CM.hold,inn:CM.inn,kt:CM.kt,intr:CM.intr,last:CM.last,desc:CM.desc};
   QUEUE.push({qid:uid('q_'),type:'cold',id:'row_'+CM.row,payload,retries:0});
   SYNC_GEN++;saveQueue();
@@ -706,16 +761,34 @@ $('#cms').onclick=()=>saveColdItem(true);
 $('#cm_prom').onclick=()=>{
   if(!CM)return;
   saveColdItem(false);
-  CC_COLD={...CM};
-  openCC(CC_COLD);
+  CC_COLD={...CM};CC_MEET=false;
+  openCC(CC_COLD,false);
+};
+$('#cm_meet').onclick=()=>{
+  if(!CM)return;
+  saveColdItem(false);
+  CC_COLD={...CM};CC_MEET=true;
+  openCC(CC_COLD,true);
 };
 
 // --- Карточка задачи ---
 function setKonturUI(k){
   T['Контур']=normK(k);
   $('#kseg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===T['Контур']));
+  $('#deal_box').style.display=T['Контур']==='П'?'flex':'none';
 }
 $('#kseg').onclick=e=>{const b=e.target.closest('button');if(b)setKonturUI(b.dataset.k)};
+
+function updateOrderBtnUI(){
+  const btn=$('#ord_btn');
+  if(T&&T['Заказ']){
+    btn.disabled=true;
+    btn.textContent='✓ Заказ ('+fmtISO(T['Заказ'])+')';
+  }else{
+    btn.disabled=false;
+    btn.textContent='Заказ размещён';
+  }
+}
 
 function lab(){
   $('#co').textContent=com(T.kom_ID).name||'Выбрать компанию';
@@ -762,17 +835,21 @@ $('#ds').oninput=$('#tk').oninput=lnk;
 
 function open(t,preset=null){
   const defK=preset?.['Контур']||(TAB==='ops'?'О':'П');
-  T=t?{...t}:{'Статус':'В работе',kom_ID:preset?.kom_ID||'',kon_ID:preset?.kon_ID||'',Дата:localISO(),Время:'',Приоритет:'B2',Дело:'звонок','Контур':defK};
+  T=t?{...t}:{'Статус':'В работе',kom_ID:preset?.kom_ID||'',kon_ID:preset?.kon_ID||'',Дата:localISO(),Время:'',Приоритет:'B2',Дело:preset?.['Дело']||'звонок','Контур':defK,'Сумма':'','Вероятность':'','Заказ':''};
   T.kon=String(T.kon_ID||'').split(',').map(x=>x.trim()).filter(Boolean);
   setKonturUI(T['Контур']||defK);
   $('#d').value=T['Дата'];$('#tm').value=T['Время'];$('#pr').value=T['Приоритет'];$('#dl').value=T['Дело'];$('#rm').value='0';
-  $('#tk').value=T['Задача']||'';$('#ds').value=t?(T['Описание']||''):TPL;$('#cl2').value='';lab();lnk();
+  $('#tk').value=T['Задача']||'';$('#ds').value=t?(T['Описание']||''):TPL;$('#cl2').value='';
+  $('#sum_in').value=fmtMln(T['Сумма']);
+  $('#pct_in').value=parseNum(T['Вероятность'])!==''?String(parseNum(T['Вероятность'])):'';
+  updateOrderBtnUI();
+  lab();lnk();
   $('#m').style.display='block';history.pushState({m:1},'');hload();
 }
 function close_(){$('#m').style.display='none'}
 addEventListener('popstate',()=>{
   if($('#sh').style.display==='flex'){$('#sh').style.display='none';return}
-  if($('#cc').style.display==='block'){$('#cc').style.display='none';CC_COLD=null;return}
+  if($('#cc').style.display==='block'){$('#cc').style.display='none';CC_COLD=null;CC_MEET=false;return}
   if($('#dos').style.display==='flex'){$('#dos').style.display='none';return}
   if($('#cm').style.display==='block'){$('#cm').style.display='none';return}
   if($('#fm2').style.display==='block'){$('#fm2').style.display='none';return}
@@ -817,7 +894,7 @@ $('#cc_s').onfocus=showSubList;$('#cc_s').oninput=()=>{showSubList();updateCCSta
 $('#cc_hl').onclick=e=>{const it=e.target.closest('.ac-it');if(!it)return;$('#cc_h').value=it.dataset.v;$('#cc_hl').style.display='none';updateCCStatus(true)};
 $('#cc_sl').onclick=e=>{const it=e.target.closest('.ac-it');if(!it)return;$('#cc_s').value=it.dataset.s;if(!$('#cc_h').value.trim()&&it.dataset.h)$('#cc_h').value=it.dataset.h;$('#cc_sl').style.display='none';updateCCStatus(true)};
 
-function openCC(coldItem=null){
+function openCC(coldItem=null,isMeet=false){
   const hint=$('#cc_hint');
   if(coldItem){
     $('#cc_h').value=coldItem.hold||'';
@@ -827,9 +904,9 @@ function openCC(coldItem=null){
     $('#cc_et').value='п';
     const ph=extractPhones(coldItem.desc);
     $('#cc_t1').value=ph[0]||'';$('#cc_t2').value=ph[1]||'';
-    hint.textContent='Заметка из холодных:\n'+(coldItem.desc||'—');hint.style.display='block';
+    hint.textContent=(isMeet?'🤝 Встреча в прогрев\n':'')+'Заметка из холодных:\n'+(coldItem.desc||'—');hint.style.display='block';
   }else{
-    CC_COLD=null;hint.style.display='none';
+    CC_COLD=null;CC_MEET=false;hint.style.display='none';
     const cur=T&&T.kom_ID?com(T.kom_ID):null;
     if(cur&&cur.id){
       const p=comParts(cur);$('#cc_h').value=p.hold;$('#cc_s').value=p.sub;
@@ -841,7 +918,7 @@ function openCC(coldItem=null){
   $('#cc_hl').style.display='none';$('#cc_sl').style.display='none';
   updateCCStatus(false);$('#cc').style.display='block';history.pushState({cc:1},'');
 }
-$('#addcc').onclick=()=>openCC(null);
+$('#addcc').onclick=()=>openCC(null,false);
 $('#ccx').onclick=()=>history.back();
 
 $('#ccs').onclick=()=>{
@@ -860,23 +937,29 @@ $('#ccs').onclick=()=>{
 
   const konId=nextSeqId(D.cons,'kon_');
   D.cons.push({id:konId,kom:komId,name:fio,pos,tel:[tel1,tel2].filter(Boolean)});
-  saveD();
 
   const payload={a:'add_cc',kom_ID:komId,isNewCom,hold:actualHold,sub:actualSub,inn,rev,stage,kon_ID:konId,fio,pos,tel1,tel2,email,type,emoc,vstrecha};
-  const fromCold=CC_COLD;
+  const fromCold=CC_COLD,isMeet=CC_MEET;
   if(fromCold){
+    const today=localISO();
     payload.coldRow=fromCold.row;payload.coldHold=fromCold.hold;payload.coldInn=fromCold.inn;
+    if(isMeet)payload.coldMeet=true;
     COLD=COLD.filter(x=>x.row!==fromCold.row);saveCold();
+    const cs=getColdStats();
+    if(fromCold.last!==today)cs.calls++;
+    cs.warm++;
+    if(isMeet)cs.meet++;
   }
+  saveD();
   QUEUE.push({qid:uid('q_'),type:'cc',id:konId,payload,retries:0});
   SYNC_GEN++;saveQueue();scheduleSync();
 
   if(fromCold){
-    CC_COLD=null;
+    CC_COLD=null;CC_MEET=false;
     $('#cc').style.display='none';$('#cm').style.display='none';
     TAB='sales';document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===TAB));
     draw();
-    open(null,{kom_ID:komId,kon_ID:konId,'Контур':'П'});
+    open(null,{kom_ID:komId,kon_ID:konId,'Контур':'П','Дело':isMeet?'встреча':'звонок'});
   }else{
     if(T){
       if(T.kom_ID!==komId){T.kom_ID=komId;T.kon=[konId];hload()}
@@ -887,19 +970,24 @@ $('#ccs').onclick=()=>{
   }
 };
 
-function send(status,openNext=false){
-  if($('#m').style.display!=='block')return;
-  if(!T.kom_ID){alert('Выберите компанию');return}
+function buildCleanTask(status){
   const id=(!T.zad_ID||String(T.zad_ID).startsWith('tmp_'))?uid():T.zad_ID;
-  const cleanTask={
+  T.zad_ID=id;
+  return {
     zad_ID:id,kom_ID:T.kom_ID,kon_ID:T.kon.join(','),
     'Статус':status||T['Статус']||'В работе','Дата':$('#d').value,'Время':$('#tm').value,
     'Приоритет':$('#pr').value,'Дело':$('#dl').value,'Задача':$('#tk').value,
     'Описание':$('#ds').value.trim()===TPL.trim()?'':$('#ds').value,
     'Контур':normK(T['Контур']),
+    'Сумма':parseNum($('#sum_in').value),
+    'Вероятность':parseNum($('#pct_in').value),
+    'Заказ':T['Заказ']||'',
     'Компания':com(T.kom_ID).name||'','Контакт':T.kon.map(cn).join(', ')
   };
-  const resultText=$('#cl2').value,remindVal=$('#rm').value;
+}
+
+function enqueueTask(cleanTask,resultText,remindVal){
+  const id=cleanTask.zad_ID;
   const isClosing=['Выполнена','Отменена'].includes(cleanTask['Статус']);
   if(isClosing)D.tasks=D.tasks.filter(x=>x.zad_ID!==id);
   else{const idx=D.tasks.findIndex(x=>x.zad_ID===id);if(idx!==-1)D.tasks[idx]=cleanTask;else D.tasks.push(cleanTask)}
@@ -916,7 +1004,31 @@ function send(status,openNext=false){
   }
   const qid=merged?merged.qid:uid('q_');
   if(!merged)QUEUE.push({qid,type:'task',id,payload,retries:0});
-  if(resultText&&resultText.trim())LOCAL_HIST.unshift({qid,kom:cleanTask.kom_ID,zad:id,dt:fmtNow(),type:'Результат',ch:'',text:resultText.trim()});
+  return qid;
+}
+
+$('#ord_btn').onclick=()=>{
+  if(!T||T['Заказ'])return;
+  if(!T.kom_ID){alert('Выберите компанию');return}
+  const sum=parseNum($('#sum_in').value);
+  if(sum===''||sum<=0){alert('Укажите сумму сделки в млн ₽');$('#sum_in').focus();return}
+  T['Заказ']=localISO();
+  updateOrderBtnUI();
+  const cleanTask=buildCleanTask(T['Статус']||'В работе');
+  D.salesMonth=Math.round((getSalesMonth()+sum)*100)/100;
+  const qid=enqueueTask(cleanTask,'',$('#rm').value);
+  LOCAL_HIST.unshift({qid,kom:cleanTask.kom_ID,zad:cleanTask.zad_ID,dt:fmtNow(),type:'Заказ размещён',ch:'',text:'Сумма: '+fmtMln(sum)+' млн ₽'});
+  hdraw();
+  SYNC_GEN++;saveQueue();draw();scheduleSync();
+};
+
+function send(status,openNext=false){
+  if($('#m').style.display!=='block')return;
+  if(!T.kom_ID){alert('Выберите компанию');return}
+  const cleanTask=buildCleanTask(status);
+  const resultText=$('#cl2').value,remindVal=$('#rm').value;
+  const qid=enqueueTask(cleanTask,resultText,remindVal);
+  if(resultText&&resultText.trim())LOCAL_HIST.unshift({qid,kom:cleanTask.kom_ID,zad:cleanTask.zad_ID,dt:fmtNow(),type:'Результат',ch:'',text:resultText.trim()});
 
   SYNC_GEN++;saveQueue();close_();draw();scheduleSync();
   if(openNext){
