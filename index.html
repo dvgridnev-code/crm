@@ -12,6 +12,7 @@
 .tab{flex:1;padding:10px 6px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--mu);font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .tab.on{color:var(--ac);border-bottom-color:var(--ac);background:color-mix(in srgb,var(--ac) 6%,transparent)}
 .bdg{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--bg);color:var(--tx);font-weight:600}
+.bdg-pill{background:var(--card);border:1px solid var(--ln);border-radius:7px;padding:2px 7px;font-size:12px;font-weight:400;color:var(--mu)}
 .bdg.red{background:var(--od);color:#fff}
 .bdg.grn{background:var(--ck);color:#fff}
 header{padding:7px 10px;color:var(--mu);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -90,14 +91,14 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
 .kt-pills button{width:auto;padding:7px 12px;font-weight:600;cursor:pointer}
 .kt-pills button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .empty{text-align:center;color:var(--mu);padding:28px 12px;font-size:14px}
-@media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{padding:6px 8px;gap:6px}.cdesc{max-width:130px}}
+@media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{padding:6px 8px;gap:6px}.cdesc{max-width:130px}.tab{padding:8px 3px;font-size:12px;gap:3px}.bdg-pill{padding:1px 5px;font-size:11px}}
 @media(max-width:480px){.srch{order:3;flex:1 1 100%;min-width:0}}
 </style></head><body>
 
 <div class="top">
   <nav class="tabs">
-    <button class="tab" data-tab="cold">Холодные <span class="bdg" id="bcold">0/0/0</span></button>
-    <button class="tab on" data-tab="sales">Продажи <span class="bdg" id="bsales">0</span></button>
+    <button class="tab" data-tab="cold">Холодные <span class="bdg bdg-pill" id="bcold" title="В прогрев за сегодня / План (Прозвонено за сегодня)"><b style="color:var(--ck)">0</b> / 3 (0)</span></button>
+    <button class="tab on" data-tab="sales">Продажи <span class="bdg bdg-pill" id="bsales" title="Продано за месяц / План (В работе)"><b style="color:var(--ck)">0</b> / 40 (0) млн</span></button>
     <button class="tab" data-tab="ops">Операционка <span class="bdg" id="bops">0</span></button>
   </nav>
   <header>
@@ -267,7 +268,7 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
 <div class="row" style="margin-top:8px"><button class="b" id="ao">Открыть задачу</button><button class="p" id="ac">Закрыть</button></div></div></div>
 
 <script>
-const SALES_PLAN=40;
+const SALES_PLAN=40,COLD_WARM_PLAN=3;
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const IC={звонок:'📞',встреча:'🤝',письмо:'✉️',документ:'📄'},CL={к:'#2e9e4f',п:'#f2c200',х:'#1c8fe0'};
 const uid=(p='zad_')=>p+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10));
@@ -547,13 +548,17 @@ function fmenu(k,h){
 function updateTabBadges(){
   const today=localISO();
   const cs=getColdStats();
-  const bc=$('#bcold');
-  bc.textContent=`${cs.calls}/${cs.warm}/${cs.meet}`;
-  bc.classList.toggle('grn',cs.calls>0||cs.warm>0||cs.meet>0);
+  $('#bcold').innerHTML=`<b style="color:var(--ck)">${cs.warm}</b> / ${COLD_WARM_PLAN} (${cs.calls})`;
 
   const sTasks=tabTasks('sales');
-  const sTod=sTasks.filter(t=>t['Дата']===today||od(t)).length;
-  $('#bsales').textContent=sTod;
+  const sm=fmtMln(getSalesMonth())||'0';
+  const inWorkRaw=Math.round(sTasks.reduce((acc,t)=>{
+    if(t['Заказ'])return acc;
+    const s=parseNum(t['Сумма']);
+    return acc+(typeof s==='number'&&s>0?s:0);
+  },0)*100)/100;
+  const inWork=fmtMln(inWorkRaw)||'0';
+  $('#bsales').innerHTML=`<b style="color:var(--ck)">${sm}</b> / ${SALES_PLAN} (${inWork}) млн`;
 
   const oTasks=tabTasks('ops');
   const oOd=oTasks.filter(od).length;
@@ -608,8 +613,7 @@ function drawCold(){
   else if(COLD_SORT==='old')L.sort((a,b)=>(a.last||'0000').localeCompare(b.last||'0000'));
   else L.sort((a,b)=>a.hold.localeCompare(b.hold,'ru'));
 
-  const cs=getColdStats();
-  $('#cnt').innerHTML=`<span>База: <b>${L.length}</b></span><span class="stat-pill" title="Прозвонено / В прогрев / Встреча (за сегодня)"><b>${cs.calls}</b> / <b style="color:var(--cp)">${cs.warm}</b> / <b style="color:var(--ck)">${cs.meet}</b></span>`;
+  $('#cnt').innerHTML=`<span>База: <b>${L.length}</b></span>`;
 
   if(!L.length){
     $('#ctb').innerHTML=`<tr><td colspan="5" class="empty">${COLD_LOADING?'Загрузка базы…':'Нет компаний по фильтру'}</td></tr>`;
@@ -675,8 +679,6 @@ function draw(){
     const fg=forgottenComs();
     $('#fgbtn').style.display='inline-block';
     $('#fgbtn').textContent='Забытые: '+fg.length;
-    const sm=fmtMln(getSalesMonth())||'0';
-    cntHtml+=`<span class="stat-pill" title="Продано в текущем месяце / План"><b style="color:var(--ck)">${sm}</b> / ${SALES_PLAN} млн</span>`;
   }else{
     $('#fgbtn').style.display='none';
   }
@@ -1013,11 +1015,12 @@ $('#ord_btn').onclick=()=>{
   const sum=parseNum($('#sum_in').value);
   if(sum===''||sum<=0){alert('Укажите сумму сделки в млн ₽');$('#sum_in').focus();return}
   T['Заказ']=localISO();
+  setKonturUI('О');
   updateOrderBtnUI();
   const cleanTask=buildCleanTask(T['Статус']||'В работе');
   D.salesMonth=Math.round((getSalesMonth()+sum)*100)/100;
   const qid=enqueueTask(cleanTask,'',$('#rm').value);
-  LOCAL_HIST.unshift({qid,kom:cleanTask.kom_ID,zad:cleanTask.zad_ID,dt:fmtNow(),type:'Заказ размещён',ch:'',text:'Сумма: '+fmtMln(sum)+' млн ₽'});
+  LOCAL_HIST.unshift({qid,kom:cleanTask.kom_ID,zad:cleanTask.zad_ID,dt:fmtNow(),type:'Заказ размещён',ch:'',text:'Сумма: '+fmtMln(sum)+' млн ₽ · Перенесено в Операционку'});
   hdraw();
   SYNC_GEN++;saveQueue();draw();scheduleSync();
 };
