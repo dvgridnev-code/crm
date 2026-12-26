@@ -282,6 +282,7 @@ const norm=s=>String(s??'').trim().toLowerCase();
 const normK=v=>{const s=norm(v);return(s==='о'||s==='o'||s.startsWith('опер'))?'О':'П'};
 const parseNum=v=>{if(v===''||v==null)return '';const n=Number(String(v).replace(/\s+/g,'').replace(',','.'));return isNaN(n)?'':n};
 const fmtMln=v=>{const n=parseNum(v);if(n==='')return '';const r=Math.round(n*100)/100;return String(r).replace('.',',')};
+const fmtMln1=v=>{const n=parseNum(v);if(n==='')return '';const r=Math.round(n*10)/10;return String(r).replace('.',',')};
 const fmtRev=v=>{const n=parseNum(v);if(n==='')return v||'—';const r=n>=10?Math.round(n):Math.round(n*10)/10;return String(r).replace('.',',')};
 const nextSeqId=(list,prefix)=>{
   let max=0;const re=new RegExp('^'+prefix+'(\\d+)$','i');
