@@ -552,14 +552,15 @@ function updateTabBadges(){
   $('#bcold').innerHTML=`<b style="color:var(--ck)">${cs.warm}</b> / ${COLD_WARM_PLAN} (${cs.calls})`;
 
   const sTasks=tabTasks('sales');
-  const sm=fmtMln(getSalesMonth())||'0';
-  const inWorkRaw=Math.round(sTasks.reduce((acc,t)=>{
+  const sm=fmtMln1(getSalesMonth())||'0';
+  const inWorkRaw=sTasks.reduce((acc,t)=>{
     if(t['Заказ'])return acc;
     const s=parseNum(t['Сумма']);
     return acc+(typeof s==='number'&&s>0?s:0);
-  },0)*100)/100;
-  const inWork=fmtMln(inWorkRaw)||'0';
+  },0);
+  const inWork=fmtMln1(inWorkRaw)||'0';
   $('#bsales').innerHTML=`<b style="color:var(--ck)">${sm}</b> / ${SALES_PLAN} (${inWork}) млн`;
+
 
   const oTasks=tabTasks('ops');
   const oOd=oTasks.filter(od).length;
