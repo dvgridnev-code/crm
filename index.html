@@ -6,8 +6,9 @@
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b2430;--mu:#6b7686;--ln:#dde1e8;--ac:#1f3a5f;--ck:#2e9e4f;--cp:#c98a00;--od:#e03131;--odbg:#ea9999}
 @media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e6e9ee;--mu:#8e99aa;--ln:#2d3644;--ac:#6f9ad6;--ck:#3cb863;--cp:#f2c200;--od:#ff6b6b;--odbg:#b85d5d}}
-*{box-sizing:border-box}body{margin:0;font:14px Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx)}
-.top{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--ln)}
+*{box-sizing:border-box}html,body{height:100%;height:100dvh;overflow:hidden}body{margin:0;display:flex;flex-direction:column;font:14px Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx)}
+.top{flex-shrink:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--ln)}
+.tbl-wrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:70px}
 .tabs{display:flex;background:var(--card);border-bottom:1px solid var(--ln)}
 .tab{flex:1;padding:10px 6px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--mu);font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 .tab.on{color:var(--ac);border-bottom-color:var(--ac);background:color-mix(in srgb,var(--ac) 6%,transparent)}
@@ -29,8 +30,8 @@ header{padding:7px 10px;color:var(--mu);display:flex;align-items:center;gap:8px;
 #cbar{display:none;padding:6px 10px;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--ln);background:var(--bg)}
 .chip{width:auto;padding:4px 10px;border-radius:14px;font-size:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);cursor:pointer}
 .chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
-th{position:sticky;top:var(--top-h,0px);z-index:3;background:var(--card);box-shadow:inset 0 -1px 0 var(--ln);cursor:pointer;white-space:nowrap;text-align:left;font-weight:600;font-size:12px;color:var(--mu);padding:6px 8px;border-bottom:1px solid var(--ln)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);font-size:13px}
+th{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:inset 0 -1px 0 var(--ln);cursor:pointer;white-space:nowrap;text-align:left;font-weight:600;font-size:12px;color:var(--mu);padding:6px 8px;border-bottom:1px solid var(--ln)}
 td{padding:6px 8px;border-bottom:1px solid var(--ln)}tr.t,tr.ct{cursor:pointer}tr.t:active,tr.ct:active{background:var(--bg)}
 #ttbl.ops .scol{display:none}
 .num{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -118,17 +119,19 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
   <div id="cbar"></div>
 </div>
 
-<div id="su" style="display:none;padding:14px;max-width:520px"></div>
+<div class="tbl-wrap">
+  <div id="su" style="display:none;padding:14px;max-width:520px"></div>
 
-<table id="ttbl"><thead><tr>
-  <th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело">
-  <th data-k="z" data-n="Задача"><th class="scol" data-k="r" data-n="₽"><th class="scol" data-k="pc" data-n="%">
-  <th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания">
-</tr></thead><tbody id="tb"></tbody></table>
+  <table id="ttbl"><thead><tr>
+    <th data-k="t" data-n="Срок"><th data-k="p" data-n="Пр."><th data-k="d" data-n="Дело">
+    <th data-k="z" data-n="Задача"><th class="scol" data-k="r" data-n="₽"><th class="scol" data-k="pc" data-n="%">
+    <th data-k="e" data-n="Этап"><th data-k="c" data-n="Компания">
+  </tr></thead><tbody id="tb"></tbody></table>
 
-<table id="ctbl" style="display:none"><thead><tr>
-  <th data-k="rev" data-n="Об.">Об.</th><th data-k="comp" data-n="Компания">Компания</th><th data-k="kt" data-n="КТ">КТ</th><th data-k="last" data-n="Созвон">Созвон</th><th data-k="desc" data-n="Описание">Описание</th>
-</tr></thead><tbody id="ctb"></tbody></table>
+  <table id="ctbl" style="display:none"><thead><tr>
+    <th data-k="rev" data-n="Об.">Об.</th><th data-k="comp" data-n="Компания">Компания</th><th data-k="kt" data-n="КТ">КТ</th><th data-k="last" data-n="Созвон">Созвон</th><th data-k="desc" data-n="Описание">Описание</th>
+  </tr></thead><tbody id="ctb"></tbody></table>
+</div>
 
 <button class="fab" id="add" aria-label="Новая задача">+</button>
 
@@ -751,7 +754,6 @@ function drawCold(){
     (cflCount?`<button class="chip on" id="cfl_clr" title="Сбросить все фильтры столбцов">✕ Фильтры (${cflCount})</button>`:'');
   $('#cbar').querySelectorAll('.chip[data-kt]').forEach(b=>b.onclick=()=>{COLD_KT=b.dataset.kt;drawCold()});
   const clrBtn=$('#cfl_clr');if(clrBtn)clrBtn.onclick=()=>{CFL={};drawCold()};
-  syncTopH();
 
   let L=coldBaseRows();
   const sf=CSO[CSK]||CSO.rev;
@@ -1238,13 +1240,9 @@ addEventListener('focus',()=>refresh(false));
 setInterval(()=>{if(!document.hidden)refresh(false)},30000);
 setInterval(draw,60000);setInterval(chk,15000);
 
-const syncTopH=()=>{const el=$('.top');if(el)document.documentElement.style.setProperty('--top-h',el.getBoundingClientRect().height+'px')};
-if(window.ResizeObserver){const ro=new ResizeObserver(syncTopH);ro.observe($('.top'))}
-addEventListener('resize',syncTopH);
-
 async function boot(){
   Q='';$('#q').value='';$('#qx').style.display='none';
-  draw();syncTopH();updateSyncUI();chk();
+  draw();updateSyncUI();chk();
   if(QUEUE.length)await syncNow();
   await refresh(false);
   chk();
