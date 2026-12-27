@@ -95,10 +95,21 @@ td.od{background:var(--odbg);color:#fff;font-weight:600}
 .kt-pills button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .empty{text-align:center;color:var(--mu);padding:28px 12px;font-size:14px}
 @media(max-width:700px){th{padding:6px 4px}td{padding:6px 4px}header{padding:6px 8px;gap:6px}.cdesc{max-width:130px}.tab{padding:8px 3px;font-size:12px;gap:3px}.bdg-pill{padding:1px 5px;font-size:11px}}
-@media(max-width:480px){.srch{order:3;flex:1 1 100%;min-width:0}}
+@media(max-width:480px){
+  header{padding:5px 6px;gap:5px 4px}
+  #cnt{font-size:11px;gap:4px;flex-wrap:nowrap}
+  .stat-pill{font-size:11px;padding:2px 5px;gap:2px}
+  .hdr-r{gap:4px;margin-left:auto}
+  .hbtn{font-size:11px;padding:4px 6px;border-radius:6px}
+  #st{font-size:14px;padding:1px 2px}
+  .srch{order:3;flex:1 1 100%;min-width:0}
+  .top[data-tab="cold"] header{flex-wrap:nowrap;gap:6px}
+  .top[data-tab="cold"] .srch{order:0;flex:1;min-width:0}
+  .top[data-tab="cold"] .hdr-r{margin-left:0}
+}
 </style></head><body>
 
-<div class="top">
+<div class="top" data-tab="sales">
   <nav class="tabs">
     <button class="tab" data-tab="cold">Холодные <span class="bdg bdg-pill" id="bcold" title="В прогрев за сегодня / План (Прозвонено за сегодня)"><b style="color:var(--ck)">0</b> / 3 (0)</span></button>
     <button class="tab on" data-tab="sales">Продажи <span class="bdg bdg-pill" id="bsales" title="Продано за месяц / План (В работе)"><b style="color:var(--ck)">0</b> / 40 (0) млн</span></button>
@@ -785,6 +796,7 @@ function drawCold(){
 }
 
 function draw(){
+  $('.top').dataset.tab=TAB;
   updateTabBadges();
   if(TAB==='cold'){drawCold();return}
 
